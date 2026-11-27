@@ -3,151 +3,727 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SimpleGames.Click</title>
+    <meta name="theme-color" content="#11182c">
+    <title>SimpleGames.click</title>
     <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            line-height: 1.6;
-            margin: 0 auto;
-            max-width: 1200px;
-            padding: 0 20px;
+        :root {
+            color-scheme: light;
+            --ink: #171d31;
+            --muted: #687087;
+            --paper: #f5f3ed;
+            --card: #fffefa;
+            --line: #e6e3d9;
+            --navy: #11182c;
+            --lime: #d7f36a;
+            --orange: #ff765e;
+            --blue: #5674ed;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            font-synthesis: none;
+            text-rendering: optimizeLegibility;
         }
 
-        header {
-            background-color: #f8f9fa;
-            padding: 20px;
-            text-align: center;
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 24px;
+        }
+
+        body {
+            margin: 0;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at 1px 1px, rgb(23 29 49 / 5%) 1px, transparent 0) 0 0 / 22px 22px,
+                var(--paper);
+            line-height: 1.6;
+        }
+
+        a {
+            color: inherit;
+        }
+
+        a:focus-visible {
+            outline: 3px solid var(--blue);
+            outline-offset: 4px;
+        }
+
+        .site-header {
+            background: var(--navy);
+            color: #fff;
+        }
+
+        .topbar,
+        main,
+        .site-footer {
+            width: min(1120px, calc(100% - 40px));
+            margin-inline: auto;
+        }
+
+        .topbar {
+            min-height: 104px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            padding: 8px 12px;
+            background: #fff;
+            border-radius: 12px;
+            transition: transform 180ms ease;
+        }
+
+        .brand:hover {
+            transform: rotate(-2deg);
+        }
+
+        .brand img {
+            display: block;
+            width: 154px;
+            height: auto;
         }
 
         nav ul {
-            list-style-type: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            list-style: none;
             margin: 0;
             padding: 0;
         }
 
-        nav ul li {
-            display: inline;
-            margin-right: 20px;
-        }
-
-        nav ul li a {
+        nav a {
+            display: inline-block;
+            padding: 10px 15px;
+            color: #e4e8f3;
             text-decoration: none;
-            color: #333;
+            font-size: 0.94rem;
+            font-weight: 650;
+            border-radius: 999px;
+            transition: background-color 160ms ease, color 160ms ease;
         }
 
-        h1 {
-            font-size: 2em;
-            margin-bottom: 10px;
-        }
-
-        h2 {
-            margin-top: 20px;
-            margin-bottom: 10px;
-        }
-
-        a {
-            color: #007bff;
+        nav a:hover {
+            color: var(--navy);
+            background: var(--lime);
             text-decoration: none;
         }
 
-        a:hover {
-            text-decoration: underline;
+        .hero {
+            position: relative;
+            display: grid;
+            grid-template-columns: minmax(0, 1.2fr) minmax(250px, 0.8fr);
+            align-items: center;
+            gap: 44px;
+            min-height: 290px;
+            padding: 38px 0;
+            background:
+                radial-gradient(ellipse at 75% 30%, rgb(86 116 237 / 22%), transparent 34%),
+                var(--navy);
+            box-shadow: 0 0 0 100vmax var(--navy);
+            clip-path: inset(0 -100vmax);
+        }
+
+        .eyebrow {
+            margin: 0 0 14px;
+            color: var(--lime);
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+        }
+
+        h1,
+        h2,
+        h3,
+        p {
+            margin-top: 0;
+        }
+
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            min-height: 48px;
+            padding: 11px 18px;
+            color: var(--navy);
+            background: var(--lime);
+            border: 2px solid var(--lime);
+            border-radius: 9px;
+            font-weight: 800;
+            text-decoration: none;
+            transition: transform 160ms ease, background-color 160ms ease;
+        }
+
+        .button:hover {
+            transform: translateY(-2px);
+            background: #e6ff8e;
+            text-decoration: none;
+        }
+
+        .button.secondary {
+            color: #fff;
+            background: transparent;
+            border-color: #46506a;
+        }
+
+        .button.secondary:hover {
+            background: #202a43;
+        }
+
+        .hero-art {
+            position: relative;
+            display: grid;
+            min-height: 250px;
+            place-items: center;
+        }
+
+        .art-card {
+            position: relative;
+            display: grid;
+            width: min(290px, 100%);
+            aspect-ratio: 1.1;
+            place-items: center;
+            overflow: hidden;
+            color: var(--ink);
+            background: var(--lime);
+            border: 8px solid #fff;
+            border-radius: 26px;
+            box-shadow: 14px 16px 0 var(--orange);
+            transform: rotate(4deg);
+        }
+
+        .art-card::before,
+        .art-card::after {
+            position: absolute;
+            content: "";
+            border: 2px solid rgb(23 29 49 / 12%);
+            border-radius: 50%;
+        }
+
+        .art-card::before {
+            width: 220px;
+            height: 220px;
+        }
+
+        .art-card::after {
+            width: 162px;
+            height: 162px;
+        }
+
+        .art-stamp {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            width: 116px;
+            height: 116px;
+            place-items: center;
+            color: #fff;
+            background: var(--blue);
+            border: 6px solid var(--navy);
+            border-radius: 28px;
+            box-shadow: 7px 7px 0 var(--navy);
+            font-size: 3.8rem;
+            font-weight: 900;
+            line-height: 1;
+            transform: rotate(-8deg);
+        }
+
+        .art-caption {
+            position: absolute;
+            right: 16px;
+            bottom: 13px;
+            left: 16px;
+            font-size: 0.78rem;
+            font-weight: 850;
+            letter-spacing: 0.14em;
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        .spark {
+            position: absolute;
+            color: var(--orange);
+            font-size: 2.8rem;
+            line-height: 1;
+        }
+
+        .spark.one {
+            top: 18px;
+            right: 16px;
+            transform: rotate(12deg);
+        }
+
+        .spark.two {
+            bottom: 16px;
+            left: 12px;
+            color: var(--lime);
+            font-size: 2rem;
+        }
+
+        .games-section {
+            padding: 62px 0 76px;
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .section-heading .eyebrow {
+            margin-bottom: 5px;
+            color: #647d15;
+        }
+
+        .game-count {
+            flex: none;
+            padding: 8px 13px;
+            color: var(--muted);
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 750;
         }
 
         .games-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 20px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
         }
 
         .game {
-            margin-bottom: 20px;
-            text-align: center;
+            overflow: hidden;
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            box-shadow: 0 8px 20px rgb(23 29 49 / 4%);
+            transition: transform 180ms ease, box-shadow 180ms ease;
+        }
+
+        .game:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 18px 34px rgb(23 29 49 / 12%);
         }
 
         .game-image {
-    	    background-color: #ccc;
-    	    height: 100px;
-    	    width: 100px;
-    	    margin: auto; /* Center-align the image */
-    	    margin-bottom: 10px;
+            position: relative;
+            display: grid;
+            aspect-ratio: 16 / 9;
+            place-items: center;
+            overflow: hidden;
+            background: #e7eaf3;
+        }
+
+        .game:nth-child(2) .game-image {
+            background: #f2e7d4;
+        }
+
+        .game:nth-child(3) .game-image {
+            background: #dcebe3;
+        }
+
+        .game:nth-child(4) .game-image {
+            background: #e9e3f4;
         }
 
         .game-image img {
+            display: block;
             width: 100%;
             height: 100%;
-            object-fit: contain;
-       }
+            object-fit: cover;
+            transition: transform 300ms ease;
+        }
 
-        @media screen and (max-width: 600px) {
-            h1 {
-                font-size: 1.5em;
+        .game:hover .game-image img {
+            transform: scale(1.035);
+        }
+
+        .game-content {
+            padding: 20px 22px 22px;
+        }
+
+        .game-label {
+            display: inline-flex;
+            margin-bottom: 9px;
+            padding: 4px 9px;
+            color: #384b05;
+            background: #edf7cb;
+            border-radius: 5px;
+            font-size: 0.72rem;
+            font-weight: 850;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .game h3 {
+            margin-bottom: 7px;
+            font-size: 1.25rem;
+            letter-spacing: -0.025em;
+            line-height: 1.25;
+        }
+
+        .game h3 a {
+            text-decoration: none;
+        }
+
+        .game h3 a:hover {
+            color: #455fc8;
+            text-decoration: underline;
+            text-decoration-thickness: 2px;
+            text-underline-offset: 3px;
+        }
+
+        .game p {
+            margin-bottom: 0;
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        .game-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-top: 15px;
+        }
+
+        .game-meta span {
+            padding: 5px 9px;
+            color: #4a5266;
+            background: #f1f0eb;
+            border-radius: 999px;
+            font-size: 0.76rem;
+            font-weight: 650;
+        }
+
+        .site-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 28px;
+            margin-bottom: 30px;
+            padding: 28px 32px;
+            color: #fff;
+            background: var(--navy);
+            border-radius: 16px;
+        }
+
+        .footer-note {
+            flex: none;
+            color: #aeb5c7;
+            font-size: 0.78rem;
+            text-align: right;
+        }
+
+        .footer-note a {
+            color: var(--lime);
+            font-weight: 700;
+            text-underline-offset: 3px;
+        }
+
+        @media (max-width: 700px) {
+            .topbar,
+            main,
+            .site-footer {
+                width: min(100% - 32px, 560px);
             }
 
-            nav ul li {
-                display: block;
-                margin-bottom: 10px;
+            .topbar {
+                min-height: 82px;
+            }
+
+            .brand {
+                padding: 7px 9px;
+            }
+
+            .brand img {
+                width: 120px;
+            }
+
+            nav ul {
+                gap: 0;
+            }
+
+            nav a {
+                padding: 9px 10px;
+                font-size: 0.83rem;
+            }
+
+            .hero {
+                grid-template-columns: minmax(0, 1fr) minmax(155px, 0.65fr);
+                gap: 18px;
+                min-height: 240px;
+                padding: 30px 0;
+            }
+
+            .hero-art {
+                min-height: 190px;
+            }
+
+            .art-card {
+                width: min(220px, 100%);
+                border-width: 6px;
+                border-radius: 20px;
+                box-shadow: 9px 11px 0 var(--orange);
+            }
+
+            .art-stamp {
+                width: 86px;
+                height: 86px;
+                border-width: 5px;
+                border-radius: 22px;
+                font-size: 2.8rem;
+            }
+
+            .art-caption {
+                right: 8px;
+                bottom: 8px;
+                left: 8px;
+                font-size: 0.63rem;
+            }
+
+            .spark.one {
+                right: 0;
+            }
+
+            .spark.two {
+                left: 0;
+            }
+
+            .games-section {
+                padding: 48px 0 58px;
+            }
+
+            .games-grid {
+                gap: 16px;
+            }
+
+            .game-content {
+                padding: 17px;
+            }
+
+            .site-footer {
+                padding: 24px;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .topbar {
+                align-items: center;
+                gap: 8px;
+            }
+
+            .brand img {
+                width: 100px;
+            }
+
+            nav a {
+                padding: 8px;
+                font-size: 0.78rem;
+            }
+
+            .hero {
+                grid-template-columns: minmax(0, 1fr);
+                padding: 36px 0;
+            }
+
+            .hero-art {
+                position: absolute;
+                top: 28px;
+                right: 0;
+                width: 96px;
+                min-height: 0;
+                opacity: 0.22;
+                pointer-events: none;
+            }
+
+            .art-card {
+                width: 92px;
+                border-width: 4px;
+                border-radius: 14px;
+                box-shadow: 5px 5px 0 var(--orange);
+            }
+
+            .art-card::before {
+                width: 78px;
+                height: 78px;
+            }
+
+            .art-card::after,
+            .art-caption,
+            .spark {
+                display: none;
+            }
+
+            .art-stamp {
+                width: 44px;
+                height: 44px;
+                border-width: 3px;
+                border-radius: 12px;
+                box-shadow: 3px 3px 0 var(--navy);
+                font-size: 1.5rem;
+            }
+
+            .section-heading {
+                align-items: start;
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .games-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .game-image {
+                aspect-ratio: 16 / 8.5;
+            }
+
+            .site-footer {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 18px;
+            }
+
+            .footer-note {
+                text-align: left;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                transition-duration: 0.01ms !important;
             }
         }
     </style>
 </head>
 <body>
-<header>
-    <nav>
-        <ul>
-            <li><a href="#games">Games</a></li>
-            <li><a href="#development">Development</a></li>
-            <li><a href="https://baldurk.itch.io/">itch.io</a></li>
-        </ul>
-    </nav>
-    <h1>SimpleGames.click</h1>
-    <img alt="A logo that reads Simple Games in pixel art style" src="logo.jpg">
-
-<p>Hi! My name is Baldur and I make games in my spare time. Here are some of my games.</p>
-
-</header>
-
-<section id="games">
-    <h2>Browser Games</h2>
-    <div class="games-grid">
-        <div class="game">
-            <div class="game-image">
-                <img src="https://img.itch.zone/aW1nLzEzNjEyMTE2LnBuZw==/315x250%23c/c3BMPa.png" alt="Game Image">
-            </div>
-            <a href="https://baldurk.itch.io/open-world-tower-defense-2d">Ultra Maze II Tower Defense 2D</a> <br>
-            <i>FINAL GAME RELEASED ON ITCH 27 SEP 2023.</i>
+    <header class="site-header">
+        <div class="topbar">
+            <a class="brand" href="#" aria-label="SimpleGames.click home">
+                <img alt="Simple Games" src="logo.jpg">
+            </a>
+            <nav aria-label="Main navigation">
+                <ul>
+                    <li><a href="#games">Games</a></li>
+                    <li><a href="#development">About</a></li>
+                    <li><a href="https://baldurk.itch.io/">itch.io <span aria-hidden="true">↗</span></a></li>
+                </ul>
+            </nav>
         </div>
-        <div class="game">
-            <div class="game-image">
-                <img src="https://img.itch.zone/aW1nLzEzMzYyMTc2LmdpZg==/315x250%23cm/6K7ufg.gif" alt="Game Image">
-            </div>
-            <a href="https://baldurk.itch.io/2d-ultra-maze-tower-defense">Ultra Maze Tower Defense 2D</a> <br>
-            <i>Final version posted on itch.io</i>
-            <i>mobile friendly</i>
-        </div>
-        <div class="game">
-            <div class="game-image">
-                <img src="minirogue.png" alt="Game Image">
-            </div>
-            <a href="https://main.d1vfath4wilaho.amplifyapp.com/">Mini Rogue / Caves & Tunnels</a> <br>
-            <i>Alpha version 0.1</i>
-            <i>mobile friendly</i>
-        </div>
-        <div class="game">
-            <div class="game-image">
-                <img src="umferdarmerki/img/306.png" alt="Icelandic road sign">
-            </div>
-            <a href="umferdarmerki/index.html">Umferðarmerki – æfing</a> <br>
-            <i>Æfingarpróf fyrir umferðarmerki</i>
-            <i>Uppfært í nóvember 2026</i>
-        </div>
-    </div>
-</section>
+    </header>
 
-<footer>
-    <p>Website launched August 2023.</p>
-    <p>I also have an <a href="https://baldurk.itch.io/">itch.io page</a>.</p>
-</footer>
+    <main>
+        <h1 class="visually-hidden">SimpleGames.click</h1>
+        <section class="hero" aria-label="Quick links">
+            <div class="hero-actions">
+                <a class="button" href="#games">Explore the games <span aria-hidden="true">↓</span></a>
+                <a class="button secondary" href="https://baldurk.itch.io/">Visit my itch.io <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="hero-art" aria-hidden="true">
+                <span class="spark one">✳</span>
+                <div class="art-card">
+                    <div class="art-stamp">+</div>
+                    <div class="art-caption">Pick a game · Jump in</div>
+                </div>
+                <span class="spark two">✦</span>
+            </div>
+        </section>
 
+        <section class="games-section" id="games" aria-labelledby="games-title">
+            <div class="section-heading">
+                <h2 class="visually-hidden" id="games-title">Games</h2>
+                <p class="eyebrow">The collection</p>
+                <span class="game-count">04 games to play</span>
+            </div>
+
+            <div class="games-grid">
+                <article class="game">
+                    <div class="game-image">
+                        <img src="https://img.itch.zone/aW1nLzEzNjEyMTE2LnBuZw==/315x250%23c/c3BMPa.png" alt="Ultra Maze II Tower Defense gameplay">
+                    </div>
+                    <div class="game-content">
+                        <span class="game-label">Tower defense</span>
+                        <h3><a href="https://baldurk.itch.io/open-world-tower-defense-2d">Ultra Maze II Tower Defense 2D</a></h3>
+                        <p>Build your maze, plan your defenses, and see how long you can hold the line.</p>
+                        <div class="game-meta"><span>Final release</span><span>Sep 2023</span></div>
+                    </div>
+                </article>
+
+                <article class="game">
+                    <div class="game-image">
+                        <img src="https://img.itch.zone/aW1nLzEzMzYyMTc2LmdpZg==/315x250%23cm/6K7ufg.gif" alt="Ultra Maze Tower Defense gameplay">
+                    </div>
+                    <div class="game-content">
+                        <span class="game-label">Tower defense</span>
+                        <h3><a href="https://baldurk.itch.io/2d-ultra-maze-tower-defense">Ultra Maze Tower Defense 2D</a></h3>
+                        <p>The original maze-building defense game. Find a route that keeps the enemies guessing.</p>
+                        <div class="game-meta"><span>Final version</span><span>Mobile friendly</span></div>
+                    </div>
+                </article>
+
+                <article class="game">
+                    <div class="game-image">
+                        <img src="minirogue.png" alt="Mini Rogue: Caves &amp; Tunnels">
+                    </div>
+                    <div class="game-content">
+                        <span class="game-label">Roguelike · Adventure</span>
+                        <h3><a href="https://main.d1vfath4wilaho.amplifyapp.com/">Mini Rogue / Caves &amp; Tunnels</a></h3>
+                        <p>Venture into the caves in this early playable version of a small roguelike adventure.</p>
+                        <div class="game-meta"><span>Alpha 0.1</span><span>Mobile friendly</span></div>
+                    </div>
+                </article>
+
+                <article class="game">
+                    <div class="game-image">
+                        <img src="umferdarmerki/img/306.png" alt="Icelandic no-entry road sign">
+                    </div>
+                    <div class="game-content">
+                        <span class="game-label">Quiz · Icelandic</span>
+                        <h3><a href="umferdarmerki/index.html">Umferðarmerki – æfing</a></h3>
+                        <p>Æfingarpróf fyrir íslensk umferðarmerki — lærðu merkin með spurningum og spjöldum.</p>
+                        <div class="game-meta"><span>Uppfært nóv. 2026</span><span>Æfing</span></div>
+                    </div>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer" id="development">
+        <div class="footer-note">
+            <p>Website launched August 2023.</p>
+            <a href="https://baldurk.itch.io/">More games on itch.io ↗</a>
+        </div>
+    </footer>
 </body>
 </html>
