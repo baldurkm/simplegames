@@ -393,6 +393,66 @@
             box-shadow: 0 0 20px rgb(255 54 94 / 72%);
         }
 
+        .cars-preview {
+            background: radial-gradient(ellipse at center, #314d5a, #10151e 75%);
+        }
+
+        .preview-road {
+            position: absolute;
+            inset: -8% 28%;
+            background: #292e37;
+            border-right: 5px solid #dfe2de;
+            border-left: 5px solid #dfe2de;
+            box-shadow: 0 0 28px rgb(0 0 0 / 40%);
+        }
+
+        .preview-road::before {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 4px;
+            background: repeating-linear-gradient(to bottom, #e6e2ca 0 20px, transparent 20px 40px);
+            content: "";
+            transform: translateX(-50%);
+        }
+
+        .preview-car {
+            position: absolute;
+            width: 23%;
+            height: 28%;
+            min-width: 24px;
+            max-width: 48px;
+            background: linear-gradient(90deg, #1d7f91, #39d6dc 50%, #1d7f91);
+            border: 2px solid #b5ffff;
+            border-radius: 9px;
+            box-shadow: 0 0 18px rgb(57 214 220 / 58%);
+        }
+
+        .preview-car::before {
+            position: absolute;
+            top: 18%;
+            right: 17%;
+            left: 17%;
+            height: 25%;
+            background: #173441;
+            border-radius: 5px;
+            content: "";
+        }
+
+        .preview-car.player {
+            bottom: 13%;
+            left: 18%;
+        }
+
+        .preview-car.rival {
+            top: 13%;
+            right: 18%;
+            background: linear-gradient(90deg, #a84635, #ffae50 50%, #a84635);
+            border-color: #ffe0aa;
+            box-shadow: 0 0 18px rgb(255 148 76 / 55%);
+        }
+
         .game-image img {
             display: block;
             width: 100%;
@@ -702,7 +762,7 @@
             <div class="section-heading">
                 <h2 class="visually-hidden" id="games-title">Games</h2>
                 <p class="eyebrow">The collection</p>
-                <span class="game-count">05 games to play</span>
+                <span class="game-count">06 games to play</span>
             </div>
 
             <div class="games-grid">
@@ -766,6 +826,21 @@
                         <span class="game-label">Classic puzzle</span>
                         <h3><a href="minesweeper.html">Minesweeper</a></h3>
                         <p>Clear the board, follow the number clues, and dodge every mine.</p>
+                        <div class="game-meta"><span>Playable in browser</span><span>Desktop + mobile</span></div>
+                    </div>
+                </article>
+
+                <article class="game">
+                    <div class="game-image cars-preview" aria-hidden="true">
+                        <div class="preview-road">
+                            <span class="preview-car player"></span>
+                            <span class="preview-car rival"></span>
+                        </div>
+                    </div>
+                    <div class="game-content">
+                        <span class="game-label">Racing · Arcade</span>
+                        <h3><a href="cars.html">Night Run</a></h3>
+                        <p>Drive flat-out through traffic, overtake rivals, and dodge the cars coming up behind.</p>
                         <div class="game-meta"><span>Playable in browser</span><span>Desktop + mobile</span></div>
                     </div>
                 </article>

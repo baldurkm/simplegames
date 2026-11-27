@@ -1,0 +1,1069 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11151d">
+  <title>Night Run | SimpleGames</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      color: #f3f5fa;
+      background: #10131b;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 50% 20%, rgb(38 57 78 / 55%), transparent 50%),
+        #10131b;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    button:focus-visible,
+    a:focus-visible {
+      outline: 3px solid #ffe27a;
+      outline-offset: 3px;
+    }
+
+    .page {
+      width: min(100% - 28px, 760px);
+      margin-inline: auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 66px;
+    }
+
+    .brand {
+      color: #fff;
+      font-size: .92rem;
+      font-weight: 900;
+      letter-spacing: .04em;
+      text-decoration: none;
+    }
+
+    .back-link {
+      color: #aab4c3;
+      font-size: .88rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .back-link:hover {
+      color: #fff;
+    }
+
+    main {
+      padding: 14px 0 42px;
+    }
+
+    .intro {
+      margin: 0 0 18px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      margin: 0 0 5px;
+      color: #ffca65;
+      font-size: .72rem;
+      font-weight: 900;
+      letter-spacing: .17em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.3rem, 8vw, 4.3rem);
+      font-weight: 950;
+      letter-spacing: -.075em;
+      line-height: 1;
+      text-transform: uppercase;
+    }
+
+    .subtitle {
+      margin: 10px 0 0;
+      color: #aab4c3;
+      font-size: .96rem;
+    }
+
+    .race-shell {
+      width: min(100%, 560px);
+      margin-inline: auto;
+      padding: 12px;
+      background: linear-gradient(145deg, #202735, #11151e 62%);
+      border: 1px solid #394251;
+      border-radius: 20px;
+      box-shadow: 0 24px 70px rgb(0 0 0 / 40%);
+    }
+
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px;
+      margin-bottom: 9px;
+    }
+
+    .hud-stat {
+      min-width: 0;
+      padding: 8px 7px;
+      background: #0c1017;
+      border: 1px solid #2a3340;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .hud-stat > span {
+      display: block;
+      color: #8995a6;
+      font-size: .59rem;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .hud-stat strong {
+      display: block;
+      margin-top: 2px;
+      color: #fff;
+      font: 900 clamp(1.05rem, 4vw, 1.45rem)/1.1 Consolas, "Courier New", monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hud-stat.speed strong {
+      color: #ffca65;
+    }
+
+    .boost-meter {
+      height: 6px;
+      margin: 0 2px 9px;
+      overflow: hidden;
+      background: #080b11;
+      border-radius: 999px;
+    }
+
+    .boost-meter span {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #39d9e8, #67f0a3);
+      border-radius: inherit;
+      box-shadow: 0 0 12px rgb(57 217 232 / 55%);
+      transition: width 100ms linear;
+    }
+
+    .boost-label {
+      margin: -5px 0 8px;
+      color: #798698;
+      font-size: .62rem;
+      font-weight: 800;
+      letter-spacing: .09em;
+      text-align: right;
+      text-transform: uppercase;
+    }
+
+    .rocket-meter {
+      height: 6px;
+      margin: 0 2px 7px;
+      overflow: hidden;
+      background: #080b11;
+      border-radius: 999px;
+    }
+
+    .rocket-meter span {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #ff765e, #ffc66a);
+      border-radius: inherit;
+      box-shadow: 0 0 12px rgb(255 148 87 / 45%);
+      transition: width 100ms linear;
+    }
+
+    .rocket-label {
+      margin: -3px 0 8px;
+      color: #798698;
+      font-size: .62rem;
+      font-weight: 800;
+      letter-spacing: .09em;
+      text-align: right;
+      text-transform: uppercase;
+    }
+
+    #phaser-game {
+      width: 100%;
+      aspect-ratio: 600 / 760;
+      overflow: hidden;
+      background: #17241d;
+      border: 1px solid #47515d;
+      border-radius: 12px;
+    }
+
+    #phaser-game canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      touch-action: none;
+    }
+
+    .stage {
+      position: relative;
+    }
+
+    .screen {
+      position: absolute;
+      z-index: 3;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 22px;
+      background: rgb(5 8 13 / 72%);
+      border-radius: 12px;
+      text-align: center;
+      backdrop-filter: blur(3px);
+    }
+
+    .screen[hidden] {
+      display: none;
+    }
+
+    .screen-card {
+      width: min(100%, 340px);
+      padding: 24px 22px;
+      background: linear-gradient(145deg, #222b38, #111720);
+      border: 1px solid #566171;
+      border-radius: 16px;
+      box-shadow: 0 16px 46px rgb(0 0 0 / 38%);
+    }
+
+    .screen-card h2 {
+      margin: 0;
+      color: #fff;
+      font-size: clamp(1.7rem, 7vw, 2.4rem);
+      font-weight: 950;
+      letter-spacing: -.06em;
+      line-height: 1;
+      text-transform: uppercase;
+    }
+
+    .screen-card p {
+      margin: 12px 0 18px;
+      color: #b6c0cd;
+      font-size: .9rem;
+      line-height: 1.5;
+    }
+
+    .race-button {
+      min-height: 46px;
+      padding: 10px 20px;
+      color: #17140b;
+      background: linear-gradient(120deg, #ffe477, #ffae50);
+      border: 0;
+      border-radius: 10px;
+      box-shadow: 0 5px 0 #9c5d2f, 0 0 24px rgb(255 184 76 / 24%);
+      cursor: pointer;
+      font-size: .9rem;
+      font-weight: 950;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      transition: transform 120ms ease, filter 120ms ease;
+    }
+
+    .race-button:hover {
+      filter: brightness(1.08);
+      transform: translateY(-2px);
+    }
+
+    .race-button:active {
+      transform: translateY(2px);
+    }
+
+    .load-error {
+      margin: 12px 0 0;
+      color: #ff9aa6;
+      font-size: .78rem;
+    }
+
+    .race-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .drive-control {
+      min-width: 62px;
+      min-height: 44px;
+      padding: 8px 12px;
+      color: #dce5f1;
+      background: #141a24;
+      border: 1px solid #394556;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: .77rem;
+      font-weight: 850;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .drive-control[data-action="boost"] {
+      color: #b5fff2;
+      background: #103238;
+      border-color: #287c7e;
+    }
+
+    .drive-control[data-action="rocket"] {
+      color: #ffe2af;
+      background: #38251e;
+      border-color: #87533c;
+    }
+
+    .drive-control:disabled {
+      cursor: not-allowed;
+      opacity: .48;
+    }
+
+    .drive-control:active,
+    .drive-control.pressed {
+      background: #343c49;
+      transform: translateY(1px);
+    }
+
+    .drive-control[data-action="boost"]:active,
+    .drive-control[data-action="boost"].pressed {
+      background: #176269;
+    }
+
+    .drive-control[data-action="rocket"]:active,
+    .drive-control[data-action="rocket"].pressed {
+      background: #75412b;
+    }
+
+    .help {
+      margin: 11px 0 0;
+      color: #8995a6;
+      font-size: .75rem;
+      line-height: 1.55;
+      text-align: center;
+    }
+
+    .help kbd {
+      padding: 1px 5px;
+      color: #e4e9f1;
+      background: #242d39;
+      border: 1px solid #3b4655;
+      border-radius: 4px;
+      font: 700 .7rem Consolas, "Courier New", monospace;
+    }
+
+    @media (max-width: 420px) {
+      .page {
+        width: min(100% - 18px, 560px);
+      }
+
+      .race-shell {
+        padding: 8px;
+        border-radius: 15px;
+      }
+
+      .hud {
+        gap: 5px;
+      }
+
+      .hud-stat {
+        padding: 7px 4px;
+      }
+
+      .drive-control {
+        flex: 1;
+        min-width: 0;
+        padding-inline: 5px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="page topbar">
+    <a class="brand" href="index.html">SIMPLEGAMES<span aria-hidden="true">.</span></a>
+    <a class="back-link" href="index.html">← All games</a>
+  </header>
+
+  <main class="page">
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">Arcade racer</p>
+      <h1 id="page-title">Night Run</h1>
+      <p class="subtitle">Drive fast. Thread the gaps. Don't let them get past.</p>
+    </section>
+
+    <section class="race-shell" aria-label="Night Run racing game">
+      <div class="hud" aria-live="off">
+        <div class="hud-stat speed"><span>Speed</span><strong><span id="speed">0</span> <small>mph</small></strong></div>
+        <div class="hud-stat"><span>Passed</span><strong id="passes">0</strong></div>
+        <div class="hud-stat"><span>Got by</span><strong id="passed-by">0</strong></div>
+        <div class="hud-stat"><span>Near misses</span><strong id="near-misses">0</strong></div>
+      </div>
+      <div class="boost-meter" aria-label="Boost remaining"><span id="boost-fill"></span></div>
+      <p class="boost-label">Nitro reserve</p>
+      <div class="rocket-meter" aria-label="Rocket charge"><span id="rocket-fill"></span></div>
+      <p class="rocket-label">Rocket · <span id="rocket-status">READY</span></p>
+
+      <div class="stage">
+        <div id="phaser-game" aria-label="Top-down highway racing game"></div>
+        <div class="screen" id="start-screen">
+          <div class="screen-card">
+            <h2>Ready to run?</h2>
+            <p>Traffic moves both ways. Pass slower cars, dodge the fast ones, and keep your lane clear.</p>
+            <button class="race-button" id="start-race" type="button" disabled>Loading race…</button>
+            <p class="load-error" id="load-error" hidden></p>
+          </div>
+        </div>
+        <div class="screen" id="finish-screen" hidden>
+          <div class="screen-card">
+            <h2>Race over</h2>
+            <p id="finish-summary">You made it through traffic.</p>
+            <button class="race-button" id="restart-race" type="button">Run it back</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="race-controls" aria-label="Touch driving controls">
+        <button class="drive-control" type="button" data-action="left" aria-label="Steer left">←</button>
+        <button class="drive-control" type="button" data-action="right" aria-label="Steer right">→</button>
+        <button class="drive-control" type="button" data-action="accelerate" aria-label="Accelerate">GAS</button>
+        <button class="drive-control" type="button" data-action="boost" aria-label="Use nitro boost">NITRO</button>
+        <button class="drive-control" type="button" data-action="rocket" aria-label="Fire rocket" disabled>ROCKET</button>
+      </div>
+      <p class="help"><kbd>←</kbd> <kbd>→</kbd> steer · <kbd>↑</kbd> accelerate · <kbd>↓</kbd> brake · <kbd>Space</kbd> nitro · <kbd>F</kbd> rocket</p>
+    </section>
+  </main>
+
+  <script>
+    const startScreen = document.getElementById("start-screen");
+    const finishScreen = document.getElementById("finish-screen");
+    const startButton = document.getElementById("start-race");
+    const restartButton = document.getElementById("restart-race");
+    const loadError = document.getElementById("load-error");
+    const speedOutput = document.getElementById("speed");
+    const passesOutput = document.getElementById("passes");
+    const passedByOutput = document.getElementById("passed-by");
+    const nearMissesOutput = document.getElementById("near-misses");
+    const boostFill = document.getElementById("boost-fill");
+    const rocketFill = document.getElementById("rocket-fill");
+    const rocketStatus = document.getElementById("rocket-status");
+    const rocketButton = document.querySelector('[data-action="rocket"]');
+    let raceScene = null;
+
+    function showLoadError(message) {
+      loadError.hidden = false;
+      loadError.textContent = message;
+      startButton.disabled = true;
+      startButton.textContent = "Race unavailable";
+    }
+
+    function initializeRace(Phaser) {
+      class RaceScene extends Phaser.Scene {
+        constructor() {
+          super("Race");
+          this.traffic = [];
+          this.actions = { left: false, right: false, accelerate: false, boost: false };
+          this.playerLane = 1;
+          this.laneChangeTimer = 0;
+          this.trafficSafetyGap = 160;
+          this.maxTraffic = 9;
+          this.playerSpeed = 210;
+          this.boost = 100;
+          this.rocketCharge = 100;
+          this.rocketRechargeSeconds = 18;
+          this.rocketProjectile = null;
+          this.passes = 0;
+          this.passedBy = 0;
+          this.nearMisses = 0;
+          this.running = false;
+          this.spawnTimer = 0;
+          this.roadOffset = 0;
+          this.hudTimer = 0;
+        }
+
+        create() {
+          this.roadGraphics = this.add.graphics().setDepth(0);
+          this.createCarTextures();
+          this.playerX = this.laneX(this.playerLane);
+          this.playerY = this.scale.height * 0.78;
+          this.player = this.add.image(this.playerX, this.playerY, "car-player")
+            .setDepth(5)
+            .setScale(1.3, 1.2);
+          this.keys = this.input.keyboard.addKeys({
+            left: Phaser.Input.Keyboard.KeyCodes.LEFT,
+            right: Phaser.Input.Keyboard.KeyCodes.RIGHT,
+            up: Phaser.Input.Keyboard.KeyCodes.UP,
+            down: Phaser.Input.Keyboard.KeyCodes.DOWN,
+            boost: Phaser.Input.Keyboard.KeyCodes.SPACE,
+            rocket: Phaser.Input.Keyboard.KeyCodes.F,
+            a: Phaser.Input.Keyboard.KeyCodes.A,
+            d: Phaser.Input.Keyboard.KeyCodes.D,
+            w: Phaser.Input.Keyboard.KeyCodes.W,
+            s: Phaser.Input.Keyboard.KeyCodes.S
+          });
+          this.drawRoad();
+          raceScene = this;
+          startButton.disabled = false;
+          startButton.textContent = "Start racing";
+          this.updateHud();
+        }
+
+        createCarTextures() {
+          const designs = [
+            { key: "car-player", color: 0x26c9d9, glass: 0x12313e, front: 0xd8ffff },
+            { key: "car-red", color: 0xe94e58, glass: 0x421b29, front: 0xffe6a0 },
+            { key: "car-orange", color: 0xff9a42, glass: 0x3e291f, front: 0xfff0ae },
+            { key: "car-purple", color: 0x9867e8, glass: 0x292039, front: 0xe5dcff },
+            { key: "car-green", color: 0x68c980, glass: 0x17332c, front: 0xe2ffe1 },
+            { key: "car-white", color: 0xd5dce5, glass: 0x293449, front: 0xffffff }
+          ];
+
+          for (const design of designs) {
+            const graphics = this.make.graphics({ x: 0, y: 0, add: false });
+            graphics.fillStyle(0x05070b);
+            graphics.fillRoundedRect(1, 1, 50, 80, 11);
+            graphics.fillStyle(design.color);
+            graphics.fillRoundedRect(5, 3, 42, 74, 9);
+            graphics.fillStyle(0x10151d);
+            graphics.fillRoundedRect(10, 15, 32, 20, 6);
+            graphics.fillStyle(design.glass);
+            graphics.fillRoundedRect(12, 17, 28, 15, 4);
+            graphics.fillStyle(0x10151d);
+            graphics.fillRoundedRect(12, 46, 28, 15, 4);
+            graphics.fillStyle(design.glass);
+            graphics.fillRoundedRect(14, 48, 24, 10, 3);
+            graphics.fillStyle(0x11151c);
+            graphics.fillRoundedRect(0, 14, 6, 18, 3);
+            graphics.fillRoundedRect(46, 14, 6, 18, 3);
+            graphics.fillRoundedRect(0, 50, 6, 17, 3);
+            graphics.fillRoundedRect(46, 50, 6, 17, 3);
+            graphics.fillStyle(design.front);
+            graphics.fillRoundedRect(8, 5, 9, 4, 2);
+            graphics.fillRoundedRect(35, 5, 9, 4, 2);
+            graphics.fillStyle(0xff4659);
+            graphics.fillRoundedRect(8, 69, 9, 4, 2);
+            graphics.fillRoundedRect(35, 69, 9, 4, 2);
+            graphics.generateTexture(design.key, 52, 80);
+            graphics.destroy();
+          }
+
+          const rocket = this.make.graphics({ x: 0, y: 0, add: false });
+          rocket.fillStyle(0x301b1b);
+          rocket.fillRoundedRect(10, 8, 12, 34, 6);
+          rocket.fillStyle(0xff775c);
+          rocket.fillRoundedRect(12, 5, 8, 30, 4);
+          rocket.fillStyle(0xffe6a3);
+          rocket.fillRoundedRect(14, 2, 4, 9, 2);
+          rocket.fillStyle(0x57dff2);
+          rocket.fillRoundedRect(6, 28, 5, 11, 2);
+          rocket.fillRoundedRect(21, 28, 5, 11, 2);
+          rocket.generateTexture("rocket", 32, 48);
+          rocket.destroy();
+        }
+
+        roadBounds() {
+          const roadWidth = this.scale.width * 0.76;
+          return {
+            left: (this.scale.width - roadWidth) / 2,
+            width: roadWidth,
+            laneWidth: roadWidth / 3
+          };
+        }
+
+        laneX(lane) {
+          const road = this.roadBounds();
+          return road.left + road.laneWidth * (lane + 0.5);
+        }
+
+        drawRoad() {
+          const width = this.scale.width;
+          const height = this.scale.height;
+          const road = this.roadBounds();
+          const graphics = this.roadGraphics;
+          graphics.clear();
+          graphics.fillStyle(0x172b20);
+          graphics.fillRect(0, 0, width, height);
+
+          graphics.fillStyle(0x203b2a);
+          for (let y = -70 + (this.roadOffset % 140); y < height; y += 140) {
+            graphics.fillRect(0, y, road.left - 10, 28);
+            graphics.fillRect(road.left + road.width + 10, y + 60, width, 28);
+          }
+
+          graphics.fillStyle(0x11151c);
+          graphics.fillRect(road.left - 13, 0, road.width + 26, height);
+          graphics.fillStyle(0x292d35);
+          graphics.fillRect(road.left, 0, road.width, height);
+
+          const curbOffset = this.roadOffset % 72;
+          for (let y = -72 + curbOffset; y < height; y += 72) {
+            const color = Math.floor((y + this.roadOffset) / 72) % 2 === 0 ? 0xf0f0e9 : 0xe95858;
+            graphics.fillStyle(color);
+            graphics.fillRect(road.left - 10, y, 5, 36);
+            graphics.fillRect(road.left + road.width + 5, y, 5, 36);
+          }
+
+          graphics.fillStyle(0xe4e6df);
+          graphics.fillRect(road.left + 5, 0, 3, height);
+          graphics.fillRect(road.left + road.width - 8, 0, 3, height);
+          graphics.fillStyle(0xc3c7c2);
+          const dashOffset = this.roadOffset % 112;
+          for (let lane = 1; lane < 3; lane++) {
+            const x = road.left + road.laneWidth * lane - 2;
+            for (let y = -112 + dashOffset; y < height; y += 112) {
+              graphics.fillRect(x, y, 4, 48);
+            }
+          }
+        }
+
+        startRace() {
+          for (const car of this.traffic) car.sprite.destroy();
+          this.traffic = [];
+          this.playerLane = 1;
+          this.laneChangeTimer = 0;
+          this.playerX = this.laneX(this.playerLane);
+          this.playerY = this.scale.height * 0.78;
+          this.player.setPosition(this.playerX, this.playerY);
+          this.player.setRotation(0);
+          this.player.clearTint();
+          if (this.rocketProjectile) {
+            this.rocketProjectile.sprite.destroy();
+            this.rocketProjectile = null;
+          }
+          this.playerSpeed = 210;
+          this.boost = 100;
+          this.rocketCharge = 100;
+          this.passes = 0;
+          this.passedBy = 0;
+          this.nearMisses = 0;
+          this.spawnTimer = 0.55;
+          this.hudTimer = 0;
+          this.running = true;
+          startScreen.hidden = true;
+          finishScreen.hidden = true;
+          this.updateHud();
+        }
+
+        setAction(action, isDown) {
+          if (action === "rocket") {
+            if (isDown) this.fireRocket();
+            return;
+          }
+          if (Object.prototype.hasOwnProperty.call(this.actions, action)) {
+            this.actions[action] = isDown;
+          }
+        }
+
+        fireRocket() {
+          if (!this.running || this.rocketCharge < 100 || this.rocketProjectile) return;
+          const target = this.traffic
+            .filter(car => car.sprite.active && car.sprite.y > -60 && car.sprite.y < this.playerY - 60)
+            .sort((a, b) => b.sprite.y - a.sprite.y)[0];
+          if (!target) return;
+
+          this.rocketCharge = 0;
+          const sprite = this.add.image(this.playerX, this.playerY - 55, "rocket")
+            .setDepth(7)
+            .setScale(0.8);
+          this.rocketProjectile = { sprite, target, age: 0 };
+          this.updateHud();
+        }
+
+        update(time, delta) {
+          const seconds = Math.min(delta / 1000, 0.05);
+          if (this.running) {
+            this.updateRace(seconds);
+          } else {
+            this.roadOffset = (this.roadOffset + 210 * seconds) % 10000;
+          }
+          this.drawRoad();
+        }
+
+        updateRace(delta) {
+          const left = this.keys.left.isDown || this.keys.a.isDown || this.actions.left;
+          const right = this.keys.right.isDown || this.keys.d.isDown || this.actions.right;
+          const accelerate = this.keys.up.isDown || this.keys.w.isDown || this.actions.accelerate;
+          const brake = this.keys.down.isDown || this.keys.s.isDown;
+          const boost = (this.keys.boost.isDown || this.actions.boost) && this.boost > 0;
+
+          if (accelerate) this.playerSpeed += 125 * delta;
+          else this.playerSpeed -= 17 * delta;
+          if (brake) this.playerSpeed -= 155 * delta;
+          if (boost) {
+            this.playerSpeed += 100 * delta;
+            this.boost = Math.max(0, this.boost - 38 * delta);
+          } else {
+            this.boost = Math.min(100, this.boost + 13 * delta);
+          }
+          if (Phaser.Input.Keyboard.JustDown(this.keys.rocket)) {
+            this.fireRocket();
+          }
+          this.rocketCharge = Math.min(
+            100,
+            this.rocketCharge + (100 / this.rocketRechargeSeconds) * delta
+          );
+          this.playerSpeed = Phaser.Math.Clamp(this.playerSpeed, 110, boost ? 390 : 325);
+
+          const steer = (right ? 1 : 0) - (left ? 1 : 0);
+          if (steer === 0) {
+            this.laneChangeTimer = 0;
+          } else {
+            this.laneChangeTimer -= delta;
+            if (this.laneChangeTimer <= 0) {
+              this.playerLane = Phaser.Math.Clamp(this.playerLane + steer, 0, 2);
+              this.laneChangeTimer = 0.36;
+            }
+          }
+
+          const previousX = this.playerX;
+          this.playerX = Phaser.Math.Linear(
+            this.playerX,
+            this.laneX(this.playerLane),
+            Math.min(1, delta * 11)
+          );
+          this.player.setPosition(this.playerX, this.playerY);
+          this.player.setRotation(Phaser.Math.Clamp((previousX - this.playerX) * 0.003, -0.18, 0.18));
+          this.roadOffset = (this.roadOffset + this.playerSpeed * delta * 1.32) % 10000;
+
+          this.spawnTimer -= delta;
+          if (this.spawnTimer <= 0) {
+            this.spawnTraffic();
+            this.spawnTimer = Phaser.Math.Clamp(1.08 - (this.playerSpeed - 160) / 420, 0.48, 1.08);
+          }
+
+          this.updateTraffic(delta);
+          if (this.running) this.updateRocket(delta);
+          this.hudTimer -= delta;
+          if (this.hudTimer <= 0) {
+            this.updateHud();
+            this.hudTimer = 0.12;
+          }
+        }
+
+        spawnTraffic() {
+          if (this.traffic.length >= this.maxTraffic) return;
+          const faster = Math.random() < 0.43;
+          const rivalSpeed = faster
+            ? this.playerSpeed + Phaser.Math.Between(25, 95)
+            : Math.max(95, this.playerSpeed - Phaser.Math.Between(35, 115));
+          const startY = faster ? this.scale.height + 80 : -80;
+          const availableLanes = [0, 1, 2].filter(lane =>
+            !this.traffic.some(car =>
+              car.lane === lane &&
+              Math.abs(car.sprite.y - startY) < this.trafficSafetyGap + 40
+            )
+          );
+          if (availableLanes.length === 0) return;
+          const lane = Phaser.Utils.Array.GetRandom(availableLanes);
+
+          const colors = ["car-red", "car-orange", "car-purple", "car-green", "car-white"];
+          const texture = Phaser.Utils.Array.GetRandom(colors);
+          const sprite = this.add.image(this.laneX(lane), startY, texture)
+            .setDepth(4)
+            .setScale(1.3, 1.2);
+          this.traffic.push({
+            sprite,
+            lane,
+            homeLane: lane,
+            speed: rivalSpeed,
+            targetSpeed: rivalSpeed,
+            counted: false
+          });
+        }
+
+        isLaneClear(lane, car, startY, endY) {
+          const buffer = this.trafficSafetyGap + 40;
+          const low = Math.min(startY, endY) - buffer;
+          const high = Math.max(startY, endY) + buffer;
+          if (lane === this.playerLane && this.playerY >= low && this.playerY <= high) {
+            return false;
+          }
+          return !this.traffic.some(other =>
+            other !== car &&
+            other.lane === lane &&
+            other.sprite.y >= low &&
+            other.sprite.y <= high
+          );
+        }
+
+        findPassingLane(car, startY, endY) {
+          const candidates = [car.lane - 1, car.lane + 1].filter(lane =>
+            lane >= 0 &&
+            lane < 3 &&
+            lane !== this.playerLane &&
+            this.isLaneClear(lane, car, startY, endY)
+          );
+          return candidates.length ? Phaser.Utils.Array.GetRandom(candidates) : null;
+        }
+
+        updateTraffic(delta) {
+          const lanes = [[], [], []];
+          const approachingTraffic = this.traffic.slice().sort((a, b) => a.sprite.y - b.sprite.y);
+          for (const car of approachingTraffic) {
+            car.speed = car.targetSpeed;
+            const gapToPlayer = car.sprite.y - this.playerY;
+            if (
+              car.lane === this.playerLane &&
+              gapToPlayer > 0 &&
+              gapToPlayer < this.trafficSafetyGap + 80 &&
+              car.speed > this.playerSpeed
+            ) {
+              const passingLane = this.findPassingLane(car, car.sprite.y, this.playerY);
+              if (passingLane !== null) {
+                car.lane = passingLane;
+              } else if (gapToPlayer < this.trafficSafetyGap + 40) {
+                car.speed = this.playerSpeed;
+              }
+            }
+            if (
+              car.lane !== car.homeLane &&
+              car.sprite.y < this.playerY - this.trafficSafetyGap - 40 &&
+              this.isLaneClear(car.homeLane, car, car.sprite.y, car.sprite.y)
+            ) {
+              car.lane = car.homeLane;
+            }
+            lanes[car.lane].push(car);
+          }
+          for (const lane of lanes) {
+            lane.sort((a, b) => a.sprite.y - b.sprite.y);
+            for (let index = 1; index < lane.length; index++) {
+              const front = lane[index - 1];
+              const following = lane[index];
+              const gap = following.sprite.y - front.sprite.y;
+              if (gap < this.trafficSafetyGap && following.speed > front.speed) {
+                following.speed = front.speed;
+              }
+            }
+          }
+
+          for (let index = this.traffic.length - 1; index >= 0; index--) {
+            const car = this.traffic[index];
+            const oldY = car.sprite.y;
+            const relativeSpeed = this.playerSpeed - car.speed;
+            car.sprite.x = Phaser.Math.Linear(
+              car.sprite.x,
+              this.laneX(car.lane),
+              Math.min(1, delta * 12)
+            );
+            car.sprite.y += relativeSpeed * delta * 1.35;
+
+            const dx = Math.abs(car.sprite.x - this.playerX);
+            const dy = Math.abs(car.sprite.y - this.playerY);
+            const collisionWidth = (this.player.displayWidth + car.sprite.displayWidth) * 0.41;
+            const collisionHeight = (this.player.displayHeight + car.sprite.displayHeight) * 0.41;
+            if (dx < collisionWidth && dy < collisionHeight) {
+              this.crash();
+              return;
+            }
+
+            if (!car.counted && relativeSpeed > 0 && oldY < this.playerY && car.sprite.y >= this.playerY) {
+              car.counted = true;
+              this.passes++;
+              if (dx < collisionWidth + 60 && dx > collisionWidth) this.nearMisses++;
+            } else if (!car.counted && relativeSpeed < 0 && oldY > this.playerY && car.sprite.y <= this.playerY) {
+              car.counted = true;
+              this.passedBy++;
+              if (dx < collisionWidth + 60 && dx > collisionWidth) this.nearMisses++;
+            }
+
+            if (car.sprite.y < -115 || car.sprite.y > this.scale.height + 115) {
+              car.sprite.destroy();
+              this.traffic.splice(index, 1);
+            }
+          }
+        }
+
+        updateRocket(delta) {
+          const projectile = this.rocketProjectile;
+          if (!projectile) return;
+
+          projectile.age += delta;
+          const targetIsActive = this.traffic.includes(projectile.target);
+          const targetX = targetIsActive ? projectile.target.sprite.x : projectile.sprite.x;
+          const targetY = targetIsActive ? projectile.target.sprite.y : -80;
+          const dx = targetX - projectile.sprite.x;
+          const dy = targetY - projectile.sprite.y;
+          const distance = Math.sqrt(dx * dx + dy * dy);
+          const travel = 760 * delta;
+
+          if (targetIsActive && distance <= travel + 48) {
+            const impactX = projectile.target.sprite.x;
+            const impactY = projectile.target.sprite.y;
+            projectile.sprite.destroy();
+            this.rocketProjectile = null;
+            this.explodeRocket(impactX, impactY);
+            return;
+          }
+
+          if (targetIsActive && distance > 0) {
+            projectile.sprite.setPosition(
+              projectile.sprite.x + (dx / distance) * travel,
+              projectile.sprite.y + (dy / distance) * travel
+            );
+            projectile.sprite.setRotation(Math.atan2(dy, dx) + Math.PI / 2);
+          } else {
+            projectile.sprite.y -= travel;
+          }
+
+          if (projectile.age > 2 || projectile.sprite.y < -80) {
+            projectile.sprite.destroy();
+            this.rocketProjectile = null;
+          }
+        }
+
+        explodeRocket(x, y) {
+          const blastRadius = 190;
+          for (let index = this.traffic.length - 1; index >= 0; index--) {
+            const car = this.traffic[index];
+            if (Phaser.Math.Distance.Between(x, y, car.sprite.x, car.sprite.y) <= blastRadius) {
+              car.sprite.destroy();
+              this.traffic.splice(index, 1);
+            }
+          }
+
+          const outer = this.add.circle(x, y, 32, 0xff743e, 0.75).setDepth(8);
+          const inner = this.add.circle(x, y, 15, 0xffe6a0, 0.95).setDepth(9);
+          if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            this.time.delayedCall(100, () => {
+              outer.destroy();
+              inner.destroy();
+            });
+          } else {
+            this.tweens.add({
+              targets: outer,
+              scale: 6,
+              alpha: 0,
+              duration: 360,
+              onComplete: () => outer.destroy()
+            });
+            this.tweens.add({
+              targets: inner,
+              scale: 4,
+              alpha: 0,
+              duration: 230,
+              onComplete: () => inner.destroy()
+            });
+            this.cameras.main.shake(120, 0.004);
+          }
+          this.updateHud();
+        }
+
+        updateHud() {
+          speedOutput.textContent = String(Math.round(this.playerSpeed));
+          passesOutput.textContent = String(this.passes);
+          passedByOutput.textContent = String(this.passedBy);
+          nearMissesOutput.textContent = String(this.nearMisses);
+          boostFill.style.width = `${this.boost}%`;
+          const rocketReady = this.rocketCharge >= 100;
+          const hasTarget = this.traffic.some(car =>
+            car.sprite.active && car.sprite.y > -60 && car.sprite.y < this.playerY - 60
+          );
+          rocketFill.style.width = `${this.rocketCharge}%`;
+          rocketStatus.textContent = rocketReady
+            ? hasTarget ? "READY" : "NO TARGET"
+            : `CHARGING ${Math.floor(this.rocketCharge)}%`;
+          rocketButton.disabled = !this.running || !rocketReady || !hasTarget;
+          rocketButton.setAttribute("aria-label", rocketReady && hasTarget ? "Fire rocket" : rocketStatus.textContent);
+        }
+
+        crash() {
+          if (!this.running) return;
+          this.running = false;
+          if (this.rocketProjectile) {
+            this.rocketProjectile.sprite.destroy();
+            this.rocketProjectile = null;
+          }
+          this.player.setTint(0xff7780);
+          if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            this.cameras.main.shake(360, 0.014);
+          }
+          document.getElementById("finish-summary").textContent =
+            `You passed ${this.passes} cars, got passed by ${this.passedBy}, and squeezed through ${this.nearMisses} close calls.`;
+          finishScreen.hidden = false;
+        }
+      }
+
+      new Phaser.Game({
+        type: Phaser.AUTO,
+        width: 600,
+        height: 760,
+        parent: "phaser-game",
+        backgroundColor: "#172b20",
+        scale: {
+          mode: Phaser.Scale.FIT,
+          autoCenter: Phaser.Scale.CENTER_BOTH
+        },
+        render: {
+          antialias: true,
+          pixelArt: false
+        },
+        scene: [RaceScene]
+      });
+    }
+
+    startButton.addEventListener("click", () => {
+      if (!raceScene) return;
+      raceScene.startRace();
+    });
+
+    restartButton.addEventListener("click", () => {
+      if (raceScene) raceScene.startRace();
+    });
+
+    document.querySelectorAll(".drive-control").forEach(button => {
+      const action = button.dataset.action;
+      button.addEventListener("pointerdown", event => {
+        event.preventDefault();
+        if (raceScene) raceScene.setAction(action, true);
+        button.classList.add("pressed");
+      });
+      button.addEventListener("pointerup", () => {
+        if (raceScene) raceScene.setAction(action, false);
+        button.classList.remove("pressed");
+      });
+      button.addEventListener("pointercancel", () => {
+        if (raceScene) raceScene.setAction(action, false);
+        button.classList.remove("pressed");
+      });
+      button.addEventListener("lostpointercapture", () => {
+        if (raceScene) raceScene.setAction(action, false);
+        button.classList.remove("pressed");
+      });
+    });
+
+    window.addEventListener("pointerup", () => {
+      document.querySelectorAll(".drive-control.pressed").forEach(button => {
+        if (raceScene) raceScene.setAction(button.dataset.action, false);
+        button.classList.remove("pressed");
+      });
+    });
+
+    const phaserScript = document.createElement("script");
+    phaserScript.src = "https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js";
+    phaserScript.onload = () => {
+      if (window.Phaser) initializeRace(window.Phaser);
+      else showLoadError("Phaser loaded without its game engine. Reload the page to try again.");
+    };
+    phaserScript.onerror = () => showLoadError("Couldn't load Phaser 3. Check your connection and reload.");
+    document.head.appendChild(phaserScript);
+  </script>
+</body>
+</html>
