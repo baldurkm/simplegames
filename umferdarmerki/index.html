@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="is">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Umferðarmerki – æfing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: brisk drill sergeant at a roadside — clear, no fluff.
+   IDEA: the page behaves like a road-sign plate: yellow field, black type, red rim.
+   PICTURE: the sign itself, large, as the question.
+   COLOUR and TYPE: sign yellow #ffcc00, black, signal red; Barlow / Barlow Condensed (DIN-like).
+   LAYOUT: yellow header band, sign + options card, then progress; browse grid below. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#131417);--card:light-dark(#f4f4f2,#1d1f23);--ink:light-dark(#111,#f1f1ee);--mute:light-dark(#5b5b57,#a3a39d);--line:light-dark(#dcdcd6,#33363c);--y:#ffcc00;--r:#d4141c;--ok:#16884a;--b:#1d5ba8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.cond{font-family:"Barlow Condensed",Barlow,sans-serif}
+header{background:var(--y);color:#111;padding:22px max(5vw,16px) 18px;border-bottom:6px solid var(--r)}
+header h1{margin:0;font-size:clamp(32px,6vw,48px);line-height:1.05;font-weight:800}
+header p{margin:4px 0 0;font-weight:500}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,14px)}
+.tabs{display:flex;gap:6px;margin:18px 0 12px;flex-wrap:wrap}
+.tabs button,.chip,.btn{font:600 16px Barlow,sans-serif;border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:8px;min-height:44px;padding:8px 16px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{border-width:1.5px;min-height:38px;padding:5px 11px;font-size:15px;border-color:var(--line)}
+.chip[aria-pressed=true]{background:var(--y);border-color:#111;color:#111}
+.opts{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin:4px 0 18px;color:var(--mute);font-size:15px}
+.opts label{display:flex;gap:7px;align-items:center;cursor:pointer;color:var(--ink)}
+.opts input{width:20px;height:20px;accent-color:var(--r)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--r);outline-offset:2px}
+.stage{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px;background:var(--card);border-radius:14px;padding:clamp(16px,3vw,30px);align-items:start}
+.sign{aspect-ratio:1;display:grid;place-items:center;background:#fff;border-radius:12px;padding:16px}
+.sign img{max-width:100%;max-height:100%;object-fit:contain}
+.ph{font:800 64px "Barlow Condensed";color:var(--mute);text-align:center;line-height:1}
+.ph small{display:block;font:500 15px Barlow;margin-top:8px}
+.q{font:700 clamp(22px,3vw,28px)/1.2 "Barlow Condensed";margin:0 0 16px;text-wrap:balance}
+.ans{display:grid;gap:8px}
+.ans button{display:flex;gap:12px;align-items:flex-start;text-align:left;font:500 16px/1.35 Barlow;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:9px;padding:11px 14px;min-height:48px;cursor:pointer}
+.ans button:hover:not(:disabled){border-color:var(--ink)}
+.stage.solo{grid-template-columns:minmax(0,1fr)}.stage.solo .ans.pics{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:640px){.stage.solo .ans.pics{grid-template-columns:repeat(2,minmax(0,1fr))}}.ans.pics{grid-template-columns:repeat(2,minmax(0,1fr))}.ans.pics button{flex-direction:column;align-items:center;padding:10px;position:relative}.ans.pics kbd{position:absolute;top:8px;left:8px}.ans.pics img{width:100%;max-width:150px;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:6px}.pn{font-size:14px;text-align:center;min-height:1.3em}
+.ans kbd{font:700 13px Barlow;border:1.5px solid var(--line);border-radius:4px;padding:1px 6px;flex:none;margin-top:1px}
+.ans .right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.ans .wrong{border-color:var(--r);background:color-mix(in srgb,var(--r) 12%,var(--bg))}
+.reveal{margin-top:14px;padding:14px 16px;border-left:5px solid var(--y);background:var(--bg);border-radius:6px}
+.reveal b{font-family:"Barlow Condensed";font-size:20px}
+.num{display:inline-block;background:#111;color:var(--y);font:700 14px Barlow;padding:1px 7px;border-radius:4px;margin-right:6px;vertical-align:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.btn.ok{border-color:var(--ok);color:var(--ok)}.btn.no{border-color:var(--r);color:var(--r)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0 8px}
+.stat{background:var(--card);border-radius:10px;padding:12px 16px}
+.stat .v{font:800 30px "Barlow Condensed";line-height:1}
+.stat .l{color:var(--mute);font-size:14px}
+.bar{height:8px;background:var(--line);border-radius:4px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--r)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.card{background:var(--card);border-radius:10px;padding:12px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:start;font-size:15px}
+.card .mini{width:64px;height:64px;display:grid;place-items:center;background:#fff;border-radius:6px;padding:3px}
+.card .mini img{max-width:100%;max-height:100%;object-fit:contain}
+.card .mini .ph{font-size:20px}
+.card b{display:block;line-height:1.2;margin:2px 0 3px}
+.hv{color:var(--r);font-weight:700;font-size:13px}
+h2{font-size:26px;margin:26px 0 10px}
+input[type=search]{font:16px Barlow;padding:10px 12px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:min(100%,380px);min-height:44px}
+footer{color:var(--mute);font-size:14px;padding:30px 0 40px}
+footer a{color:inherit}
+.hide{display:none!important}
+@media(max-width:640px){.stage{grid-template-columns:minmax(0,1fr)}.sign{max-width:240px;margin:0 auto;width:100%}}
+@media(prefers-reduced-motion:no-preference){.sign img{animation:pop .25s ease-out}@keyframes pop{from{transform:scale(.92);opacity:.4}}}
+</style>
+</head>
+<body>
+<header><div class="wrap" style="padding:0">
+<h1>Umferðarmerki – meiraprófsæfing</h1>
+<p>Öll merki úr reglugerð nr. 250/2024. Rangt svar kemur oftar aftur þar til það situr.</p>
+</div></header>
+
+<main class="wrap">
+<nav class="tabs" id="tabs">
+ <button data-m="quiz" aria-pressed="true">Krossapróf</button>
+ <button data-m="flash" aria-pressed="false">Spjöld</button>
+ <button data-m="browse" aria-pressed="false">Yfirlit</button>
+</nav>
+<div class="chips" id="chips"></div>
+<div class="opts">
+ <label><input type="checkbox" id="heavy"> Aðeins merki sem skipta stóra bíla mestu</label>
+ <label><input type="checkbox" id="nums"> Spyrja líka um númer merkja</label>
+ <button class="chip" id="reset" aria-pressed="false">Núllstilla framvindu</button>
+</div>
+
+<section id="quiz">
+ <div class="stage">
+  <div class="sign" id="qimg"></div>
+  <div>
+   <p class="q" id="qtext"></p>
+   <div class="ans" id="qans"></div>
+   <div id="qrev"></div>
+  </div>
+ </div>
+</section>
+
+<section id="flash" class="hide">
+ <div class="stage">
+  <div class="sign" id="fimg"></div>
+  <div>
+   <p class="q" id="ftext"></p>
+   <div id="fback"></div>
+   <div class="row" id="fbtns"></div>
+  </div>
+ </div>
+</section>
+
+<section id="browse" class="hide">
+ <input type="search" id="search" placeholder="Leita að heiti, númeri eða merkingu" aria-label="Leita">
+ <div id="list"></div>
+</section>
+
+<div class="stats" id="stats"></div>
+
+<footer>
+Heimildir: <a href="https://island.is/reglugerdir/nr/0250-2024">Reglugerð nr. 250/2024</a> og handbók Vegagerðarinnar um umferðarmerki (mars 2025). Myndir merkjanna eru teknar beint úr reglugerðinni. Þar sem merki hefur nokkur afbrigði er eitt þeirra sýnt. Merkingar eru styttar endursagnir. Framvindan er vistuð í þessum vafra.
+</footer>
+</main>
+
+<script>
+{
+const IMG={"100.1": "100_1.png", "100.2": "100_2.png", "102.1": "102_1.png", "102.2": "102_2.png", "104.1": "104_1.png", "104.2": "104_2.png", "106.1": "106_1.png", "106.2": "106_2.png", "106.3": "106_3.png", "108.1": "108_1.png", "108.2": "108_2.png", "109": "109.png", "110": "110.png", "111": "111.png", "112": "112.png", "114.1": "114_1.png", "114.2": "114_2.png", "115": "115.png", "116.1": "116_1.png", "116.2": "116_2.png", "117.1": "117_1.png", "117.2": "117_2.png", "120": "120.png", "122": "122.png", "124": "124.png", "125": "125.png", "126": "126.png", "132": "132.png", "140": "140.png", "141": "141.png", "142": "142.png", "144": "144.png", "146": "146.png", "148": "148.png", "149": "149.png", "150": "150.png", "152": "152.png", "153": "153.png", "154": "154.png", "155": "155.png", "156": "156.png", "202": "202.png", "204": "204.png", "206": "206.png", "208": "208.png", "212": "212.png", "214": "214.png", "216": "216.png", "302": "302.png", "306": "306.png", "306.1": "306_1.png", "306.2": "306_2.png", "306.3": "306_3.png", "306.41": "306_41.png", "306.42": "306_42.png", "306.43": "306_43.png", "306.5": "306_5.png", "306.6": "306_6.png", "306.7": "306_7.png", "306.8": "306_8.png", "306.9": "306_9.png", "306.10": "306_10.png", "308": "308.png", "309": "309.png", "312": "312.png", "314": "314.png", "315": "315.png", "316": "316.png", "318.1": "318_1.png", "318.2": "318_2.png", "320": "320.png", "324": "324.png", "330.1": "330_1.png", "330.2": "330_2.png", "332": "332.png", "334": "334.png", "335": "335.png", "336": "336.png", "337": "337.png", "362": "362.png", "364": "364.png", "370": "370.png", "372": "372.png", "380": "380.png", "402": "402.png", "404": "404.png", "405": "405.png", "406": "406.png", "410": "410.png", "412": "412.png", "414": "414.png", "416": "416.png", "418": "418.png", "455": "455.png", "508": "508.png", "512": "512.png", "514": "514.png", "516": "516.png", "521": "521.png", "526": "526.png", "540": "540.png", "542": "542.png", "544": "544.png", "546": "546.png", "548": "548.png", "550": "550.png", "552.1": "552_1.png", "552.3": "552_3.png", "553.1": "553_1.png", "553.2": "553_2.png", "553.3": "553_3.png", "553.4": "553_4.png", "553.5": "553_5.png", "553.7": "553_7.png", "553.8": "553_8.png", "554.1": "554_1.png", "555": "555.png", "562": "562.png", "563": "563.png", "572": "572.png", "573": "573.png", "576": "576.png", "577": "577.png", "650.1": "650_1.png", "650F.4": "650F_4.png", "650F.6": "650F_6.png", "652.1": "652_1.png", "652.2": "652_2.png", "652.4": "652_4.png", "652.7": "652_7.png", "653.1": "653_1.png", "653.2": "653_2.png", "655.61": "655_61.png", "655.62": "655_62.png", "655.71": "655_71.png", "656": "656.png", "658": "658.png", "659": "659.png", "660.1": "660_1.png", "660.2": "660_2.png", "662": "662.png", "701": "701.png", "707": "707.png", "713.3": "713_3.png", "713.4": "713_4.png", "713.5": "713_5.png", "714.2": "714_2.png", "715": "715.png", "723.41": "723_41.png", "723.42": "723_42.png", "723.51": "723_51.png", "725": "725.png", "727": "727.png", "728.6": "728_6.png", "760.1": "760_1.png", "760.2": "760_2.png", "760.5": "760_5.png", "760.7": "760_7.png", "762.4": "762_4.png", "762.5": "762_5.png", "762.10": "762_10.png", "764.5": "764_5.png", "766.4": "766_4.png", "802": "802.png", "804.1": "804_1.png", "806": "806.png", "807.1": "807_1.png", "807.2": "807_2.png", "807.21": "807_21.png", "807.3": "807_3.png", "807.4": "807_4.png", "807.51": "807_51.png", "807.6": "807_6.png", "807.72": "807_72.png", "807.81": "807_81.png", "807.91": "807_91.png", "807.92": "807_92.png", "808": "808.png", "810.1": "810_1.png", "811.1": "811_1.png", "812": "812.png", "815": "815.png", "824": "824.png", "826.1": "826_1.png", "826.2": "826_2.png", "828": "828.png", "829": "829.png", "831.1": "831_1.png", "831.2": "831_2.png", "831.5": "831_5.png", "840.1": "840_1.png", "840.2": "840_2.png", "842.1": "842_1.png", "842.2": "842_2.png", "844.1": "844_1.png", "844.2": "844_2.png", "844.3": "844_3.png", "846.3": "846_3.png", "848.3": "848_3.png", "848.5": "848_5.png", "850": "850.png", "852": "852.png", "854.1": "854_1.png", "854.2": "854_2.png", "854.3": "854_3.png", "854.4": "854_4.png", "860": "860.png", "902.1": "902_1.png", "904": "904.png", "908": "908.png", "913": "913.png", "916": "916.png", "920.1": "920_1.png", "920.3": "920_3.png", "940": "940.png", "500": "500.png", "501": "501.png", "906": "906.png"};
+const CATS={alm:'Almennt: litir og lögun','100':'100 Viðvörunarmerki','200':'200 Forgangsmerki','300':'300 Bannmerki','400':'400 Boðmerki','500':'500 Sérreglumerki','600':'600 Upplýsingamerki','700':'700 Vegvísar og þjónusta','800':'800 Undirmerki','900':'900 Önnur merki'};
+
+const RAW=`
+A1|alm||Viðvörunarmerki – útlit|Þríhyrnd, rauður jaðar, gulur flötur og svart tákn.
+A2|alm||Bannmerki – útlit|Flest hringlaga með rauðum jaðri og gulum fleti; svart tákn eða letur.
+A3|alm||Boðmerki – útlit|Hringlaga, blár flötur með hvítum jaðri og hvítu tákni.
+A4|alm||Sérreglumerki – útlit|Ferhyrnd, oftast blár grunnur með hvítu tákni.
+A5|alm||Undirmerki – litir|Rétthyrnd, í sömu litum og aðalmerkið sem þau standa með.
+A6|alm||Tímabundin merki (F-merki)|Merki vegna framkvæmda eða viðburða: appelsínugulur grunnur með svörtu tákni.
+A7|alm||Gátskildir og þverslár vegna framkvæmda|Rauð og hvít í stað gulra og svartra.
+A8|alm||Brúnn vegvísir|Vísar á ferðamannastað sem uppfyllir viðmið Vörðu.
+A9|alm||Rauður vegvísir|Vísar á opinbera byggingu, safn, samgöngumiðstöð o.þ.h.
+A10|alm||Hvenær tekur sérregla gildi?|Sérreglur gilda frá þeim stað sem sérreglumerkið stendur, nema annað komi fram á undirmerki.
+100.1|100||Hættuleg beygja (til hægri)|Framundan er stök beygja til hægri sem er hættuleg vegna legu vegar eða skertrar vegsýnar.
+100.2|100||Hættuleg beygja (til vinstri)|Framundan er stök beygja til vinstri sem er hættuleg vegna legu vegar eða skertrar vegsýnar.
+102.1|100||Hættulegar beygjur (sú fyrsta til hægri)|Framundan eru tvær eða fleiri hættulegar beygjur; sú fyrsta er til hægri.
+102.2|100||Hættulegar beygjur (sú fyrsta til vinstri)|Framundan eru tvær eða fleiri hættulegar beygjur; sú fyrsta er til vinstri.
+104.1|100|h|Brött brekka (upp)|Framundan er brött brekka upp í móti; halli sýndur í prósentum.
+104.2|100|h|Brött brekka (niður)|Framundan er brött brekka niður í móti; halli sýndur í prósentum.
+106.1|100||Vegur mjókkar|Vegurinn mjókkar verulega frá báðum hliðum.
+106.2|100||Vegur mjókkar frá hægri|Vegurinn mjókkar verulega; þrengingin er hægra megin.
+106.3|100||Vegur mjókkar frá vinstri|Vegurinn mjókkar verulega; þrengingin er vinstra megin.
+108.1|100||Ósléttur vegur|Vegarkafli með verulegum ójöfnum eða hólum á yfirborði.
+108.2|100||Holur|Á bundnu slitlagi eru holur eða hætta á að þær myndist skyndilega.
+109|100||Hraðahindrun|Framundan er hraðahindrun.
+110|100||Vegavinna|Framundan er vegavinna.
+111|100||Vegheflun|Framundan er verið að hefla malarveg.
+112|100||Steinkast|Hætta á að steinar kastist upp, t.d. úr nýlögðu slitlagi.
+114.1|100||Grjóthrun, snjóflóð (frá hægri)|Hætta á grjóthruni eða snjóflóði; hættan kemur frá hægri.
+114.2|100||Grjóthrun, snjóflóð (frá vinstri)|Hætta á grjóthruni eða snjóflóði; hættan kemur frá vinstri.
+115|100||Skert sýn vegna veðurs|Búast má við meiri skerðingu skyggnis en venjulega, t.d. vegna þoku; einkum breytilegt merki.
+116.1|100||Sleipur vegur|Vegurinn er sérstaklega sleipur, t.d. timburbrú eða lausamöl.
+116.2|100||Ísing á vegi|Hætta á að ísing myndist skyndilega á veginum.
+117.1|100||Há slitlagsbrún|Brún slitlagsins er há miðað við öxl vegarins.
+117.2|100|h|Ótryggur vegkantur|Vegkanturinn þolir ekki þung ökutæki.
+120|100||Bryggjusvæði|Framundan er bryggja, hafnarbakki eða ferjustaður.
+122|100|h|Jarðgöng|Framundan eru jarðgöng.
+124|100||Hættuleg vegamót|Hættuleg vegamót þar sem umferð frá hægri hefur forgang.
+125|100||Hættuleg vegamót þar sem umferð á vegi hefur forgang|Vegamót þar sem umferð á veginum sem þú ekur hefur forgang gagnvart hliðarvegum; táknið fylgir lögun vegamótanna.
+126|100||Hringtorg (viðvörun)|Framundan er hringtorg.
+132|100||Umferðarljós|Framundan eru umferðarljós.
+140|100||Gangbraut (viðvörun)|Framundan er gangbraut.
+141|100||Gangandi vegfarendur|Búast má við gangandi vegfarendum á eða við veginn.
+142|100||Börn|Búast má við börnum við veginn, t.d. við skóla eða leiksvæði.
+144|100||Hjólandi vegfarendur|Mikil umferð hjólandi þverar veginn eða þarf hluta akbrautar.
+146|100||Dýr|Búast má við dýrum á eða við veginn; myndin sýnir tegundina (hross, hreindýr, kindur, kýr, fuglar, kanínur o.fl.).
+148|100||Tvístefnuakstur|Framundan er umferð í báðar áttir, t.d. eftir einstefnukafla.
+149|100||Umferðartafir|Búast má við umferðartöfum; einkum breytilegt merki.
+150|100||Lágflug|Flugvélar í flugtaki eða lendingu geta flogið lágt yfir veginn.
+152|100|h|Sviptivindur|Svæði þar sem snarpar vindhviður eru tíðar; táknið sýnir ríkjandi vindátt.
+153|100||Slys|Slys hefur orðið framundan; eingöngu notað sem breytilegt merki.
+154|100||Vélavinna|Framundan er umferð vinnuvéla þar sem gangandi eru ekki girtir af.
+155|100||Reiðmenn|Búast má við ríðandi umferð, eða reiðleið þverar veginn.
+156|100||Önnur hætta|Hætta sem önnur viðvörunarmerki ná ekki yfir; skýrð nánar á undirmerki.
+202|200||Biðskylda|Veita skal umferð á vegi sem ekið er inn á eða yfir forgang.
+204|200|h|Stöðvunarskylda|Nema skal staðar alveg og veita umferð forgang áður en ekið er inn á veginn.
+206|200||Aðalbraut|Umferð á veginum hefur forgang gagnvart umferð af hliðarvegum.
+208|200||Aðalbraut endar|Aðalbrautarréttur fellur niður frá merkinu.
+212|200|h|Skylt að veita umferð sem kemur á móti forgang|Á þröngum kafla þar sem ökutæki geta ekki mæst skal víkja fyrir umferð á móti.
+214|200|h|Umferð á móti veitir forgang|Á þröngum kafla hefur þú forgang; umferð á móti skal víkja.
+216|200||Fléttuakstur|Tvær akreinar renna saman í eina og ökutæki skiptast á, eitt og eitt (tannhjólaregla).
+302|300||Innakstur bannaður|Bannað að aka inn á veginn; gildir um öll ökutæki, líka reiðhjól og létt bifhjól.
+306|300||Allur akstur bannaður|Akstur allra ökutækja bannaður í báðar áttir; leiða má reiðhjól.
+306.1|300||Akstur vélknúinna ökutækja bannaður|Öll vélknúin ökutæki mega ekki aka um veginn.
+306.2|300||Akstur vélknúinna ökutækja, annarra en tvíhjóla, bannaður|Vélknúin ökutæki önnur en tvíhjóla mega ekki aka um veginn.
+306.3|300||Akstur dráttarvéla, torfærutækja á hjólum og vinnuvéla bannaður|Dráttarvélar, torfærutæki á hjólum og vinnuvélar mega ekki aka um veginn.
+306.41|300||Akstur léttra bifhjóla bannaður|Létt bifhjól mega ekki aka um veginn.
+306.42|300||Akstur bifhjóla bannaður|Bifhjól mega ekki aka um veginn.
+306.43|300||Akstur torfærutækja á beltum (vélsleða) bannaður|Vélsleðar og önnur beltatæki mega ekki aka um svæðið.
+306.5|300|h|Akstur vörubifreiða bannaður|Vörubifreiðar mega ekki aka um veginn; ef bannið nær aðeins til hluta þeirra er hámarksþyngd sýnd á undirmerki.
+306.6|300||Hjólreiðar bannaðar|Bannað að hjóla.
+306.7|300||Umferð gangandi vegfarenda bönnuð|Gangandi vegfarendur mega ekki fara um.
+306.8|300||Umferð gangandi vegfarenda og hjólreiðar bannaðar|Hvorki gangandi né hjólandi mega fara um.
+306.9|300||Umferð reiðmanna og rekstur hrossa bannaður|Hvorki ríða né reka hross um veginn.
+306.10|300|h|Akstur hópbifreiða bannaður|Hópbifreiðar mega ekki aka um veginn; þyngdarmörk geta verið á undirmerki.
+308|300|h|Akstur ökutækja með hættulegan farm bannaður|Ökutæki með hættulegan farm (t.d. sprengiefni, eldsneyti, ADR) mega ekki aka um veginn.
+309|300|h|Akstur ökutækja með vatnsspillandi farm bannaður|Ökutæki með farm sem getur mengað vatn mega ekki aka um veginn.
+312|300|h|Takmörkuð breidd ökutækja|Ökutæki sem eru breiðari en talan sýnir (í metrum) mega ekki aka um.
+314|300|h|Takmörkuð hæð ökutækja|Ökutæki sem eru hærri en talan sýnir (í metrum, með farmi) mega ekki aka um.
+315|300|h|Minnsta bil milli vélknúinna ökutækja|Minnsta leyfilega bil milli ökutækja í sömu akstursstefnu, í metrum.
+316|300|h|Takmörkuð lengd ökutækja|Ökutæki eða vagnlestir lengri en talan sýnir (í metrum) mega ekki aka um.
+318.1|300|h|Takmörkuð heildarþyngd ökutækja|Ökutæki með meiri heildarþyngd en talan sýnir (í tonnum) mega ekki aka um.
+318.2|300|h|Takmörkuð heildarþyngd samtengdra ökutækja|Vagnlest má ekki vera þyngri en talan sýnir (í tonnum); gildir líka um stök ökutæki.
+320|300|h|Takmarkaður ásþungi|Þungi á einn ás má ekki vera meiri en talan sýnir (í tonnum).
+324|300|h|Sérstök stöðvunarskylda|Skylt að stöðva við merkið utan vegamóta, t.d. við toll eða eftirlit; ástæðan stendur á neðri hlutanum.
+330.1|300||Beygja bönnuð (til hægri)|Bannað að beygja til hægri á vegamótunum.
+330.2|300||Beygja bönnuð (til vinstri)|Bannað að beygja til vinstri á vegamótunum.
+332|300||U-beygja bönnuð|Bannað að taka U-beygju; utan vegamóta gildir bannið að næstu vegamótum.
+334|300||Framúrakstur bannaður|Bannað að aka fram úr vélknúnum ökutækjum öðrum en tvíhjóla.
+335|300|h|Framúrakstur vörubifreiða bannaður|Vörubifreiðum er bannað að aka fram úr vélknúnum ökutækjum öðrum en tvíhjóla.
+336|300||Bann við framúrakstri afnumið|Framúrakstursbanni lýkur.
+337|300|h|Bann við framúrakstri vörubifreiða afnumið|Framúrakstursbanni vörubifreiða lýkur.
+362|300||Sérstök takmörkun hámarkshraða|Hámarkshraði í km/klst sem er annar en almennur lögbundinn hámarkshraði.
+364|300||Sérstök takmörkun hámarkshraða afnumin|Sérstök hraðatakmörkun fellur niður; almennar hraðareglur gilda.
+370|300|h|Bannað að stöðva ökutæki|Bannað að stöðva þeim megin vegar sem merkið stendur, að næstu vegamótum nema annað sé sýnt.
+372|300|h|Bannað að leggja ökutæki|Bannað að leggja þeim megin vegar sem merkið stendur, að næstu vegamótum nema annað sé sýnt.
+380|300||Afnám banna|Fellir niður tímabundin bönn, t.d. framúrakstur og hraðatakmörkun við vegavinnu; ekki stöðvunar- eða lagningarbönn.
+402|400||Akstursstefnumerki|Aka skal í þá átt sem örin eða örvarnar sýna.
+404|400||Akbrautarmerki|Aka skal þeim megin, eða á þeirri akbraut, sem örin vísar á.
+405|400||Akbrautarmerki (hvoru megin sem er)|Aka má hvoru megin við merkið þar sem vegur skiptist og sameinast aftur.
+406|400||Hringtorg|Ekið er inn í hringtorg; örvarnar sýna akstursstefnuna í því.
+410|400||Hjólastígur|Stígurinn er eingöngu fyrir reiðhjól, létt bifhjól í flokki I og smáfarartæki.
+412|400||Göngustígur|Stígurinn er einkum ætlaður gangandi vegfarendum.
+414|400||Reiðstígur|Stígurinn er ætlaður reiðmönnum; hann bannar ekki gangandi umferð.
+416|400||Sameiginlegur stígur|Stígurinn er eingöngu fyrir þá umferð sem táknin sýna, og hún deilir honum.
+418|400||Aðgreindir stígar|Tveir samhliða stígar, aðskildir; staða táknanna sýnir hvorum megin hvor umferð á að vera.
+455|400||Lágmarkshraði|Lágmarkshraði á akrein í km/klst; aðeins notað á akreinamerki.
+500|500||Akreinamerki|Sýnir fyrirkomulag akreina, leyfðar akstursstefnur og hvar akreinar sameinast eða skiptast.
+501|500||Akreinamerki ofan akbrautar|Sýnir leyfðar akstursstefnur fyrir akreinina undir merkinu.
+508|500|h|Hópbifreiðar í almenningsakstri|Akrein frátekin fyrir hópbifreiðar í almenningsakstri.
+512|500|h|Biðstöð hópbifreiða í almenningsakstri|Biðstöð frátekin fyrir hópbifreiðar í almenningsakstri.
+514|500||Biðstæði leigubifreiða|Stæði frátekið fyrir leigubifreiðar.
+516|500||Gangbraut|Merkir gangbraut; gangandi vegfarendur á gangbrautinni hafa forgang.
+521|500||Hjólarein|Akrein fyrir reiðhjól, létt bifhjól í flokki I og smáfarartæki.
+526|500||Einstefna|Einstefnuakstur í þá átt sem örin vísar.
+540|500||Vistgata|Ekið inn í vistgötu: gangandi hafa forgang, ekið hægt, aðeins lagt í merktum stæðum.
+542|500||Vistgata endar|Vistgötu lýkur.
+544|500||Þéttbýli|Ekið inn í þéttbýli; almennur hámarkshraði þéttbýlis gildir nema annað sé merkt.
+546|500||Þéttbýli endar|Ekið út úr þéttbýli.
+548|500||Göngugata|Ekið inn í göngugötu; akstur vélknúinna ökutækja er bannaður nema annað sé leyft.
+550|500||Göngugata endar|Göngugötu lýkur.
+552.1|500||Bifreiðastæði|Heimilt að leggja ökutæki nema annað sé tekið fram.
+552.3|500||Bifreiðastæði með gjaldskyldu|Gjaldskylt stæði; tölustafur sýnir gjaldsvæði.
+553.1|500|h|Bifreiðastæði ætlað tilteknum aðilum (hópbifreiðar)|Stæði eingöngu fyrir hópbifreiðar.
+553.2|500|h|Bifreiðastæði ætlað tilteknum aðilum (vörubifreiðar)|Stæði eingöngu fyrir vörubifreiðar.
+553.3|500||Bifreiðastæði ætlað tilteknum aðilum (fólksbifreiðar)|Stæði eingöngu fyrir fólksbifreiðar.
+553.4|500||Bifreiðastæði ætlað tilteknum aðilum (rafbílar í hleðslu)|Stæði fyrir rafbíla; aðeins heimilt meðan bíllinn er í hleðslu.
+553.5|500||Bifreiðastæði ætlað tilteknum aðilum (húsbílar)|Stæði eingöngu fyrir húsbíla.
+553.7|500||Stæði ætlað reiðhjólum|Stæði eingöngu fyrir reiðhjól.
+553.8|500||Stæði ætlað bifhjólum|Stæði eingöngu fyrir bifhjól.
+554.1|500||Bifreiðastæði fyrir hreyfihamlað fólk|Stæði eingöngu fyrir handhafa stæðiskorts hreyfihamlaðra.
+555|500|h|Neyðarútskot|Útskot fyrir neyðartilvik, einkum í jarðgöngum.
+562|500||Mörk svæðis með sérstaka takmörkun hámarkshraða|Ekið inn á svæði þar sem sérstakur hámarkshraði gildir á öllum götum.
+563|500||Svæði með sérstaka takmörkun hámarkshraða endar|Svæði með sérstökum hámarkshraða lýkur.
+572|500||Mörk svæðis þar sem heimild til að leggja ökutæki er takmörkuð|Ekið inn á svæði þar sem takmarkanir gilda um að leggja ökutækjum.
+573|500||Svæði þar sem heimild til að leggja er takmörkuð endar|Svæði með takmörkunum á lagningu lýkur.
+576|500||Mörk svæðis þar sem heimilt er að leggja ökutæki|Ekið inn á svæði þar sem leggja má ökutæki (getur verið gjaldskylt).
+577|500||Svæði þar sem heimilt er að leggja ökutæki endar|Svæði þar sem leggja má lýkur.
+650.1|600||Upplýsingatafla|Blá tafla með upplýsingum sem venjuleg merki geta ekki komið til skila.
+650F.4|600||Upplýsingatafla á framkvæmdasvæði|Appelsínugul tafla með upplýsingum við framkvæmdir.
+650F.6|600|h|Hjáleið|Sýnir bestu hjáleið framhjá vinnu- eða viðburðasvæði.
+652.1|600|h|Snúningssvæði til hægri|Snúningssvæði hægra megin fyrir löng ökutæki, t.d. í jarðgöngum.
+652.2|600|h|Snúningssvæði til vinstri|Snúningssvæði vinstra megin fyrir löng ökutæki.
+652.4|600|h|Útskot|Mætingarútskot á mjóum vegi; sést úr báðum áttum og stendur þeim megin sem útskotið er.
+652.7|600|h|Botngata|Vegurinn er lokaður í annan endann; göngu- eða hjólastígur getur haldið áfram.
+653.1|600||Undirgöng|Vísar gangandi á leið um undirgöng.
+653.2|600||Brú (göngubrú)|Vísar gangandi á leið um brú.
+655.61|600||Löggæslumyndavél|Sjálfvirk myndavél lögreglu framundan sem getur myndað umferðarlagabrot.
+655.62|600||Meðalhraðaeftirlit|Upphaf kafla þar sem meðalhraði er mældur; notað með undirmerki 804.2.
+655.71|600||Eftirlitsmyndavél|Eftirlitsmyndavél til löggæslu, öryggis eða eignavörslu; ekki hraðaeftirlit.
+656|600||Hámarkshraðaupplýsingar|Minnir á almennan lögbundinn hámarkshraða; við leiðir frá flugvöllum, ferjuhöfnum og út úr höfuðborgarsvæðinu.
+658|600|h|Leiðbeinandi leið fyrir tegund umferðar|Vísar tiltekinni umferð (t.d. vörubílum, hjólandi, reiðmönnum) á hentuga leið; önnur umferð er leyfð nema hún sé bönnuð.
+659|600||Rafræn gjaldtaka|Ekið inn á veg eða svæði með rafrænni gjaldtöku, t.d. veggjöld eða gangagjald.
+660.1|600||Neyðarútgangur|Merkir neyðarútgang í jarðgöngum.
+660.2|600||Neyðarútgangur (stefna og fjarlægð)|Sýnir stefnu og fjarlægð að neyðarútgangi í jarðgöngum.
+662|600|h|Vatnsverndarsvæði|Ekið inn á vatnsverndarsvæði; ökutæki með vatnsspillandi efni skulu gæta sérstakrar varúðar.
+701|700||Töfluleiðamerki|Sýnir leiðaval við vegamót framundan.
+707|700|h|Akreinaleiðatafla|Sýnir hvaða akrein á að velja fyrir vegamótin framundan.
+713.3|700||Vegvísir (rauður)|Vísar leið að opinberri byggingu, safni, samgöngumiðstöð o.þ.h.
+713.4|700||Vegvísir (brúnn)|Vísar leið að ferðamannastað sem uppfyllir viðmið Vörðu.
+713.5|700||Vegvísir (steyptur, upphleyptir stafir)|Á hálendisvegum sem ekki eru færir öllum bílum.
+714.2|700||Staðarvísir|Vísar á tiltekinn stað við heimreið, t.d. býli.
+715|700||Fráreinavísir|Stendur við upphaf fráreinar.
+723.41|700||Ferðamannastaður með Vörðu|Tákn fyrir ferðamannastað sem hlotið hefur Vörðu.
+723.42|700||Staður á heimsminjaskrá|Tákn fyrir stað á heimsminjaskrá UNESCO.
+723.51|700||Eyðibýli|Tákn fyrir eyðibýli.
+725|700||Fjarlægðartafla|Sýnir fjarlægðir til áfangastaða.
+727|700||Sveitarfélagsmerki|Merkir mörk sveitarfélags.
+728.6|700||Þjóðgarður eða friðland endar|Farið út fyrir mörk þjóðgarðs eða friðlands.
+760.1|700||Slysahjálp|Sjúkrahús eða heilsugæsla opin allan sólarhringinn.
+760.2|700||Heilsugæsla|Heilsugæsla opin hluta sólarhrings á virkum dögum.
+760.5|700||Neyðarsími eða talstöð|Neyðarsími eða neyðartalstöð.
+760.7|700||Neyðarskýli|Neyðarskýli, oft þar sem langt er til byggða.
+762.4|700||Bensínstöð|Eldsneytisafgreiðsla.
+762.5|700||Rafhleðslustöð|Hleðslustöð fyrir rafbíla.
+762.10|700|h|Losun skólptanka|Staður til að losa skólptanka bíla og hjólhýsa.
+764.5|700||Áningarstaður|Stærri áningarstaður með bílastæðum, borðum og bekkjum.
+766.4|700||Sæluhús|Sæluhús, oftast í eigu ferðafélags og gegn gjaldi.
+802|800||Fjarlægð|Fjarlægð að þeim stað sem aðalmerkið á við.
+804.1|800||Lengd gildissvæðis|Lengd kaflans sem aðalmerkið gildir á.
+806|800|h|Gildistími|Tímar sem merkið gildir: venjulegar tölur virka daga, í sviga laugardaga, rauðar sunnudaga og helgidaga.
+807.1|800||Fólksbifreið undir 3500 kg|Aðalmerkið gildir aðeins um ökutæki undir 3.500 kg.
+807.2|800|h|Vörubifreið|Aðalmerkið gildir aðeins um vörubifreiðar (yfir 3.500 kg).
+807.21|800|h|Vöruafgreiðsla|Á við fermingu og affermingu þungra eða fyrirferðarmikilla vara.
+807.3|800|h|Hópbifreið|Aðalmerkið gildir aðeins um hópbifreiðar (fleiri en 8 farþegar).
+807.4|800|h|Vörubifreið með eftirvagn, vagnlest|Aðalmerkið gildir aðeins um vörubifreiðar með eftirvagn.
+807.51|800||Dráttarvél|Aðalmerkið gildir aðeins um dráttarvélar og vinnuvélar.
+807.6|800||Reiðhjól|Aðalmerkið gildir aðeins um reiðhjól.
+807.72|800||Bifhjól|Aðalmerkið gildir aðeins um bifhjól.
+807.81|800||Gangandi vegfarendur (undirmerki)|Aðalmerkið gildir aðeins um gangandi vegfarendur.
+807.91|800||Húsbíll|Aðalmerkið gildir aðeins um húsbíla.
+807.92|800||Hjólhýsi, fellihýsi og tjaldvagnar|Aðalmerkið gildir aðeins um hjólhýsi, fellihýsi og tjaldvagna.
+808|800|h|Texti|Texti sem þrengir gildissvið eða veitir undanþágu („NEMA …“); þyngdartala þýðir að merkið gildir um ökutæki yfir þeirri þyngd.
+810.1|800||Stefna sem aðalmerki á við|Ör sýnir í hvaða átt aðalmerkið gildir.
+811.1|800||Hjólastígur, tvístefna|Hjólað er í báðar áttir á stígnum.
+812|800||Leiðbeinandi hámarkshraði|Ráðlagður hámarkshraði á kaflanum sem merkið nær til.
+815|800||Leið aðalbrautar á vegamótum|Breið lína sýnir aðalbrautina, mjó lína hliðarveg með bið- eða stöðvunarskyldu.
+824|800|h|Stöðvunarskylda framundan|Notað með biðskyldumerki: stöðvunarskylda er á vegamótunum framundan.
+826.1|800||Umferð hjólandi vegfarenda úr báðum áttum|Með bið- eða stöðvunarskyldu: hjólandi koma úr báðum áttum.
+826.2|800||Umferð hópbifreiða í almenningsakstri úr báðum áttum|Með bið- eða stöðvunarskyldu: strætó kemur úr báðum áttum.
+828|800|h|Gildissvæði|Örvar sýna hvar bann eða sérregla gildir: upphaf, endir eða áframhald.
+829|800||Bifreiðastæði, fyrirkomulag|Sýnir hvernig á að leggja: samsíða, hornrétt eða á ská.
+831.1|800||Hámarkstími|Hámarkstími sem leggja má í stæðinu.
+831.2|800||Hámarkstími (klukka)|Hámarkstími; stilla skal bifreiðastæðaklukku við komu.
+831.5|800||Brotlegir verða fjarlægðir|Ökutæki sem lagt er ólöglega má fjarlægja.
+840.1|800||Sjónskertir vegfarendur|Búast má við sjónskertu fólki.
+840.2|800||Heyrnarskertir vegfarendur|Búast má við heyrnarskertu fólki.
+842.1|800||Nýlögð klæðing|Nýlögð klæðing framundan; lengd kaflans sýnd á öðru undirmerki.
+842.2|800||Malbik endar|Bundnu slitlagi lýkur og malarvegur tekur við.
+844.1|800||Seinfarinn vegur|Vegur fær fólksbílum en seinfarinn, t.d. grófur eða brattur.
+844.2|800|h|Illfær vegur|Ekki fær venjulegum fólksbílum, en fær jeppum.
+844.3|800|h|Torleiði|Aðeins fær sérbúnum torfærubílum.
+846.3|800|h|Óbrúaðar ár|Á leiðinni eru óbrúaðar ár sem geta verið hættulegar.
+848.3|800||Snjór á vegi|Snjór á veginum; líklega aðeins fær stórum eða sérbúnum bílum.
+848.5|800||Hált í bleytu|Vegurinn er háll í bleytu.
+850|800||Blindhæð|Hæð sem skerðir mjög vegsýn framundan.
+852|800||Slysasvæði|Svæði þar sem slys eru óvenju tíð.
+854.1|800|h|Einbreitt slitlag|Slitlag 5 m eða mjórra; víkja þarf út á malaröxl til að mætast.
+854.2|800|h|Einbreið brú|Framundan er einbreið brú.
+854.3|800|h|Einbreið brú með þröngri akbraut|Einbreið brú þar sem akbrautin er mjórri en 3,05 m.
+854.4|800|h|Einbreið jarðgöng|Framundan eru einbreið jarðgöng.
+860|800|h|Keðjunarstaður|Útskot til að setja á eða taka af snjókeðjur.
+902.1|900||Þverslá|Vegurinn endar, oft við vegamót; skástrikin mynda örvar sem sýna akstursstefnu.
+904|900||Stefnuör|Sýnir breytta stefnu vegar í beygju.
+906|900|h|Gátskjöldur|Þrenging eða hindrun á akbraut, t.d. miðeyja eða vegrið.
+908|900|h|Hindrunarslá|Vegur lokaður, eða hæðartakmörkun þegar sláin hangir yfir veginum.
+913|900||Gátstaur|Staurar beggja vegna akbrautar við hraðahindrun.
+916|900||Fjarlægðarmerking í jarðgöngum|Fjarlægð í km að gangamunna.
+920.1|900||Vegstika|Afmarkar vegarbrún og bætir vegsýn.
+920.3|900||Snjóstika|Afmarkar veginn í snjó.
+940|900||Stólpi til afmörkunar miðeyju eða bannsvæðis|Áréttar yfirborðsmerkingar við miðeyju eða bannsvæði.`;
+
+const ITEMS=RAW.trim().split('\n').map(l=>{const [id,cat,h,name,mean]=l.split('|');return {id,cat,h:h==='h',name,mean,img:IMG[id]?`<img src="img/${IMG[id]}" alt="Merki ${id}" loading="lazy">`:null}});
+const KEY='umf250-v1';
+let box={};try{box=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(box))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const numTag=it=>it.cat==='alm'?'':`<span class="num">${it.id}</span>`;
+const ph=it=>it.cat==='alm'?`<div class="ph">?<small>Almenn regla</small></div>`:`<div class="ph">${it.id}<small>Textaspurning</small></div>`;
+
+let mode='quiz',cats=new Set(Object.keys(CATS).filter(c=>c!=='700')),heavy=false,nums=false,sess={n:0,ok:0},last=null,cur=null,answered=false;
+
+$('chips').innerHTML=Object.entries(CATS).map(([k,v])=>`<button class="chip" data-c="${k}" aria-pressed="${cats.has(k)}">${v}</button>`).join('');
+const pool=()=>ITEMS.filter(i=>cats.has(i.cat)&&(!heavy||i.h));
+
+function pick(){
+  const p=pool();if(!p.length)return null;
+  const w=p.map(i=>(i.id===last&&p.length>1)?0:[8,5,3,2,1,1][Math.min(box[i.id]||0,5)]);
+  let r=Math.random()*w.reduce((a,b)=>a+b,0);
+  for(let k=0;k<p.length;k++){r-=w[k];if(r<=0)return p[k]}
+  return p[p.length-1];
+}
+function distract(it,f){
+  const out=[it[f]],seen=new Set(out);
+  const tryAdd=arr=>{for(const o of shuf(arr)){if(out.length>=4)break;if(!seen.has(o[f])){seen.add(o[f]);out.push(o[f])}}};
+  tryAdd(ITEMS.filter(o=>o.cat===it.cat&&o.cat!=='alm'===(it.cat!=='alm')));
+  tryAdd(ITEMS.filter(o=>o.cat!=='alm'));
+  return shuf(out);
+}
+function makeQ(it){
+  const t=[];if(it.img)t.push('img','img','img');t.push('mean','mean','name','name');
+  if(it.cat!=='alm'){t.push('cat');if(nums)t.push('num','num')}
+  const type=t[Math.random()*t.length|0];
+  let text,opts,ans,img=it.img,pics=null;
+  if(type==='img'){text='Hvað heitir þetta merki?';opts=distract(it,'name');ans=it.name}
+  else if(type==='mean'){text=`Hvað merkir „${esc(it.name)}“?`;opts=distract(it,'mean');ans=it.mean}
+  else if(type==='name'){text=esc(it.mean);ans=it.name;img=null;if(it.img){const ch=[it],seen=new Set([it.name]);for(const arr of [ITEMS.filter(o=>o.cat===it.cat&&o.img),ITEMS.filter(o=>o.img)])for(const o of shuf(arr)){if(ch.length>=4)break;if(!seen.has(o.name)){seen.add(o.name);ch.push(o)}}const s=shuf(ch);opts=s.map(o=>o.name);pics=s.map(o=>o.img)}else opts=distract(it,'name')}
+  else if(type==='num'){text=`Hvaða merki er nr. ${it.id}?`;opts=distract(it,'name');ans=it.name;img=null}
+  else {text=`Í hvaða flokk fellur „${esc(it.name)}“?`;opts=shuf([CATS[it.cat],...shuf(Object.keys(CATS).filter(c=>c!==it.cat&&c!=='alm')).slice(0,3).map(c=>CATS[c])]);ans=CATS[it.cat]}
+  return {it,type,text,opts,ans,img,pics};
+}
+function nextQ(){
+  const it=pick();answered=false;
+  if(!it){$('qimg').innerHTML='';$('qtext').textContent='Engin merki passa við valið. Veldu fleiri flokka.';$('qans').innerHTML='';$('qrev').innerHTML='';return}
+  last=it.id;cur=makeQ(it);
+  $('qimg').innerHTML=cur.img||(cur.type==='name'||cur.type==='num'?`<div class="ph">?<small>Finndu rétta heitið</small></div>`:ph(it));
+  $('qtext').innerHTML=(cur.type==='name'?'Hvaða merki: ':'')+cur.text;
+  $('qimg').classList.toggle('hide',!!cur.pics);$('qimg').parentElement.classList.toggle('solo',!!cur.pics);$('qans').className='ans'+(cur.pics?' pics':'');$('qans').innerHTML=cur.opts.map((o,i)=>`<button data-i="${i}" aria-label="Valkostur ${i+1}"><kbd>${i+1}</kbd>${cur.pics?cur.pics[i]+'<span class="pn"></span>':`<span>${esc(o)}</span>`}</button>`).join('');
+  $('qrev').innerHTML='';
+}
+function answer(i){
+  if(answered||!cur)return;answered=true;
+  const ok=cur.opts[i]===cur.ans,id=cur.it.id;
+  box[id]=ok?Math.min((box[id]||0)+1,5):0;save();
+  sess.n++;if(ok)sess.ok++;
+  [...$('qans').children].forEach((b,k)=>{b.disabled=true;if(cur.pics)b.querySelector('.pn').textContent=cur.opts[k];if(cur.opts[k]===cur.ans)b.classList.add('right');else if(k===i)b.classList.add('wrong')});
+  if(cur.it.img&&!cur.pics)$('qimg').innerHTML=cur.it.img;
+  $('qrev').innerHTML=`<div class="reveal">${ok?'<strong style="color:var(--ok)">Rétt.</strong>':'<strong style="color:var(--r)">Rangt – þetta merki kemur fljótt aftur.</strong>'}<br>${numTag(cur.it)}<b>${esc(cur.it.name)}</b><br>${esc(cur.it.mean)}</div><div class="row"><button class="btn pri" id="next">Næsta (Enter)</button></div>`;
+  $('next').onclick=nextQ;$('next').focus();stats();
+}
+/* flashcards */
+let fcur=null,flipped=false;
+function nextF(){
+  fcur=pick();flipped=false;
+  if(!fcur){$('fimg').innerHTML='';$('ftext').textContent='Engin merki passa við valið.';$('fback').innerHTML='';$('fbtns').innerHTML='';return}
+  last=fcur.id;
+  $('fimg').innerHTML=fcur.img||ph(fcur);
+  $('ftext').innerHTML=fcur.img?'Hvað heitir merkið og hvað merkir það?':`${numTag(fcur)}${esc(fcur.name)} – hvað merkir það?`;
+  $('fback').innerHTML='';
+  $('fbtns').innerHTML=`<button class="btn pri" id="flip">Snúa við (bil)</button>`;$('flip').onclick=flip;
+}
+function flip(){
+  if(!fcur||flipped)return;flipped=true;
+  $('fback').innerHTML=`<div class="reveal">${numTag(fcur)}<b>${esc(fcur.name)}</b><br>${esc(fcur.mean)}<br><span style="color:var(--mute);font-size:14px">${CATS[fcur.cat]}</span></div>`;
+  $('fbtns').innerHTML=`<button class="btn ok" id="fk">Kunni (1)</button><button class="btn no" id="fn">Kunni ekki (2)</button>`;
+  $('fk').onclick=()=>grade(true);$('fn').onclick=()=>grade(false);
+}
+function grade(ok){const id=fcur.id;box[id]=ok?Math.min((box[id]||0)+1,5):0;save();sess.n++;if(ok)sess.ok++;stats();nextF()}
+/* browse */
+function browse(){
+  const q=$('search').value.trim().toLowerCase();
+  const p=pool().filter(i=>!q||(i.id+' '+i.name+' '+i.mean).toLowerCase().includes(q));
+  $('list').innerHTML=Object.keys(CATS).filter(c=>p.some(i=>i.cat===c)).map(c=>`<h2>${CATS[c]}</h2><div class="grid">${p.filter(i=>i.cat===c).map(i=>`<div class="card"><div class="mini">${i.img||`<div class="ph">${i.cat==='alm'?'i':''}</div>`}</div><div>${numTag(i)}${i.h?'<span class="hv">Stórir bílar</span>':''}<b>${esc(i.name)}</b>${esc(i.mean)}</div></div>`).join('')}</div>`).join('')||'<p>Ekkert fannst.</p>';
+}
+function stats(){
+  const p=pool(),m=p.filter(i=>(box[i.id]||0)>=3).length,pct=p.length?Math.round(m/p.length*100):0;
+  $('stats').innerHTML=`<div class="stat"><div class="v">${sess.ok} / ${sess.n}</div><div class="l">Rétt í þessari lotu</div></div><div class="stat"><div class="v">${m} / ${p.length}</div><div class="l">Merki í vali sem þú kannt (3 rétt í röð)</div><div class="bar"><i style="width:${pct}%"></i></div></div><div class="stat"><div class="v">${p.filter(i=>box[i.id]===0).length}</div><div class="l">Merki sem þú svaraðir síðast rangt</div></div>`;
+}
+function refresh(){stats();if(mode==='quiz')nextQ();else if(mode==='flash')nextF();else browse()}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;
+  [...$('tabs').children].forEach(x=>x.setAttribute('aria-pressed',x===b));
+  ['quiz','flash','browse'].forEach(s=>$(s).classList.toggle('hide',s!==mode));refresh()};
+$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.c;cats.has(c)?cats.delete(c):cats.add(c);b.setAttribute('aria-pressed',cats.has(c));refresh()};
+$('heavy').onchange=e=>{heavy=e.target.checked;refresh()};
+$('nums').onchange=e=>{nums=e.target.checked;if(mode==='quiz')nextQ()};
+let armed=false;
+$('reset').onclick=e=>{if(!armed){armed=true;e.target.textContent='Smelltu aftur til að staðfesta';setTimeout(()=>{armed=false;e.target.textContent='Núllstilla framvindu'},3000);return}
+  box={};save();sess={n:0,ok:0};armed=false;e.target.textContent='Núllstilla framvindu';refresh()};
+$('qans').onclick=e=>{const b=e.target.closest('button');if(b)answer(+b.dataset.i)};
+$('search').oninput=browse;
+document.addEventListener('keydown',e=>{
+  if(e.target.matches('input'))return;
+  if(mode==='quiz'){if(/^[1-4]$/.test(e.key)&&!answered)answer(+e.key-1);else if(e.key==='Enter'&&answered){e.preventDefault();nextQ()}}
+  else if(mode==='flash'){if(e.key===' '){e.preventDefault();flip()}else if(flipped&&e.key==='1')grade(true);else if(flipped&&e.key==='2')grade(false)}
+});
+refresh();
+}
+</script>
+</body>
+</html>
