@@ -355,6 +355,44 @@
             background: #e9e3f4;
         }
 
+        .minesweeper-preview {
+            background: radial-gradient(ellipse at center, #34215d, #0d1020 74%);
+        }
+
+        .preview-board {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 6px;
+            width: min(60%, 320px);
+            transform: rotate(-4deg);
+        }
+
+        .preview-board span {
+            display: grid;
+            aspect-ratio: 1;
+            place-items: center;
+            color: #f0d7ff;
+            background: linear-gradient(145deg, #34254f, #171327);
+            border: 1px solid #8050bc;
+            border-radius: 5px;
+            box-shadow: 0 3px 0 #080711, 0 0 9px rgb(179 90 255 / 28%);
+            font-size: clamp(0.8rem, 2.4vw, 1.3rem);
+            font-weight: 900;
+        }
+
+        .preview-board .revealed {
+            color: #70dcff;
+            background: #151a2a;
+            border-color: #3c4768;
+        }
+
+        .preview-board .mine {
+            color: #fff;
+            background: #ed4162;
+            border-color: #ff9aaf;
+            box-shadow: 0 0 20px rgb(255 54 94 / 72%);
+        }
+
         .game-image img {
             display: block;
             width: 100%;
@@ -664,7 +702,7 @@
             <div class="section-heading">
                 <h2 class="visually-hidden" id="games-title">Games</h2>
                 <p class="eyebrow">The collection</p>
-                <span class="game-count">04 games to play</span>
+                <span class="game-count">05 games to play</span>
             </div>
 
             <div class="games-grid">
@@ -713,6 +751,22 @@
                         <h3><a href="umferdarmerki/index.html">Umferðarmerki – æfing</a></h3>
                         <p>Æfingarpróf fyrir íslensk umferðarmerki — lærðu merkin með spurningum og spjöldum.</p>
                         <div class="game-meta"><span>Uppfært nóv. 2026</span><span>Æfing</span></div>
+                    </div>
+                </article>
+
+                <article class="game">
+                    <div class="game-image minesweeper-preview" aria-hidden="true">
+                        <div class="preview-board">
+                            <span></span><span class="revealed">1</span><span class="revealed">2</span><span></span><span></span><span></span>
+                            <span class="revealed">1</span><span class="revealed">2</span><span class="mine">✹</span><span></span><span class="revealed">1</span><span></span>
+                            <span></span><span class="revealed">1</span><span class="revealed">1</span><span></span><span></span><span></span>
+                        </div>
+                    </div>
+                    <div class="game-content">
+                        <span class="game-label">Classic puzzle</span>
+                        <h3><a href="minesweeper.html">Minesweeper</a></h3>
+                        <p>Clear the board, follow the number clues, and dodge every mine.</p>
+                        <div class="game-meta"><span>Playable in browser</span><span>Desktop + mobile</span></div>
                     </div>
                 </article>
             </div>
