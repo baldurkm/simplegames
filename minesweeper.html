@@ -525,14 +525,6 @@
       animation: screen-rattle 420ms cubic-bezier(.36, .07, .19, .97);
     }
 
-    body.tap-shake .page {
-      animation: click-rattle 220ms ease-out;
-    }
-
-    .game-panel.tap-impact {
-      animation: click-panel-impact 260ms ease-out;
-    }
-
     .blast-point {
       position: absolute;
       top: var(--blast-y);
@@ -562,25 +554,17 @@
       animation-delay: 90ms;
     }
 
-    .tap-wave {
+    .tap-line {
       position: absolute;
       top: 0;
       left: 0;
-      width: clamp(90px, 15vw, 180px);
-      aspect-ratio: 1;
-      border: 3px solid rgb(255 255 255 / 95%);
-      border-radius: 50%;
-      box-shadow: 0 0 0 8px rgb(255 45 201 / 55%), 0 0 34px 12px rgb(100 76 255 / 68%);
-      transform: translate(-50%, -50%) scale(.12);
-      animation: tap-wave 520ms cubic-bezier(.08, .68, .18, 1) forwards;
-    }
-
-    .tap-wave.secondary {
-      width: clamp(130px, 22vw, 260px);
-      border-width: 2px;
-      border-color: rgb(113 255 237 / 90%);
-      box-shadow: 0 0 0 6px rgb(74 150 255 / 34%);
-      animation-delay: 50ms;
+      width: var(--line-length);
+      height: 2px;
+      background: var(--line-color);
+      border-radius: 999px;
+      box-shadow: 0 0 7px var(--line-color);
+      transform: translate(-50%, -50%) rotate(var(--line-angle)) scaleX(.18);
+      animation: tap-line-shoot 380ms cubic-bezier(.16, .76, .25, 1) forwards;
     }
 
     .tile.flag-pulse {
@@ -660,22 +644,16 @@
       100% { transform: scale(1) rotate(0); filter: brightness(1); }
     }
 
-    @keyframes click-rattle {
-      0%, 100% { transform: translate(0, 0); }
-      24% { transform: translate(-3px, 2px) rotate(-.12deg); }
-      52% { transform: translate(3px, -2px) rotate(.12deg); }
-      78% { transform: translate(-1px, 1px); }
-    }
-
-    @keyframes click-panel-impact {
-      0%, 100% { transform: scale(1); }
-      38% { transform: scale(.985) rotate(-.3deg); filter: brightness(1.35); }
-      72% { transform: scale(1.012) rotate(.2deg); filter: brightness(1.15); }
-    }
-
-    @keyframes tap-wave {
-      70% { opacity: .95; }
-      100% { opacity: 0; transform: translate(-50%, -50%) scale(2.15); }
+    @keyframes tap-line-shoot {
+      0% { opacity: 0; }
+      20% { opacity: .95; }
+      100% {
+        opacity: 0;
+        transform:
+          translate(calc(-50% + var(--line-x)), calc(-50% + var(--line-y)))
+          rotate(var(--line-rotation))
+          scaleX(.8);
+      }
     }
 
     @keyframes flag-stamp {
@@ -880,7 +858,6 @@
       }
 
       body.insane-shake,
-      body.tap-shake,
       body.insane-mode,
       body.insane-impact::after,
       body.insane-mode .game-panel,
@@ -890,10 +867,9 @@
       .tile.danger-pulse,
       .tile.ripple-hit,
       .game-panel.detonating,
-      .game-panel.tap-impact,
       .game-panel.victory-impact,
       .tile.reveal-pop,
-      .tap-wave,
+      .tap-line,
       .tile.flag-pulse,
       .flag-ring,
       .blast-wave,
@@ -1000,7 +976,6 @@
     let pendingImpactIndex = null;
     let shakeTimeout = null;
     let panelEffectTimeout = null;
-    let tapTimeout = null;
 
     function neighbors(index) {
       const row = Math.floor(index / columns);
@@ -1131,42 +1106,27 @@
       burst.style.setProperty("--blast-x", `${tileRect.left + tileRect.width / 2}px`);
       burst.style.setProperty("--blast-y", `${tileRect.top + tileRect.height / 2}px`);
 
-      for (let i = 0; i < 2; i++) {
-        const wave = document.createElement("div");
-        wave.className = `tap-wave${i ? " secondary" : ""}`;
-        burst.appendChild(wave);
-      }
-
-      const colors = ["#fff", "#ff42d0", "#5bf7ff", "#ffbd4a", "#b16bff"];
-      const particleCount = 12 + insaneStreak * 4;
-      for (let i = 0; i < particleCount; i++) {
-        const particle = document.createElement("i");
-        const angle = Math.random() * Math.PI * 2;
-        const distance = 25 + Math.random() * (90 + insaneStreak * 20);
-        particle.className = "debris";
-        particle.style.setProperty("--debris-x", `${Math.cos(angle) * distance}px`);
-        particle.style.setProperty("--debris-y", `${Math.sin(angle) * distance}px`);
-        particle.style.setProperty("--debris-rotation", `${Math.random() * 900 - 450}deg`);
-        particle.style.setProperty("--debris-size", `${4 + Math.random() * 8}px`);
-        particle.style.setProperty("--debris-color", colors[i % colors.length]);
-        burst.appendChild(particle);
+      const colors = ["#fff", "#ff62cb", "#61efff", "#ffcb68", "#c293ff"];
+      for (let i = 0; i < 8; i++) {
+        const line = document.createElement("i");
+        const angle = i * 45 + Math.random() * 14 - 7;
+        const radians = angle * Math.PI / 180;
+        const distance = 18 + Math.random() * 18;
+        const rotation = angle + (Math.random() < 0.5 ? -1 : 1) * (45 + Math.random() * 45);
+        line.className = "tap-line";
+        line.style.setProperty("--line-angle", `${angle}deg`);
+        line.style.setProperty("--line-rotation", `${rotation}deg`);
+        line.style.setProperty("--line-x", `${Math.cos(radians) * distance}px`);
+        line.style.setProperty("--line-y", `${Math.sin(radians) * distance}px`);
+        line.style.setProperty("--line-length", `${14 + Math.random() * 10}px`);
+        line.style.setProperty("--line-color", colors[i % colors.length]);
+        burst.appendChild(line);
       }
 
       const bursts = effectLayer.querySelectorAll(".tap-origin");
       if (bursts.length >= 4) bursts[0].remove();
       effectLayer.appendChild(burst);
-      window.setTimeout(() => burst.remove(), 1050);
-
-      document.body.classList.remove("tap-shake");
-      gamePanel.classList.remove("tap-impact");
-      void document.body.offsetWidth;
-      document.body.classList.add("tap-shake");
-      gamePanel.classList.add("tap-impact");
-      window.clearTimeout(tapTimeout);
-      tapTimeout = window.setTimeout(() => {
-        document.body.classList.remove("tap-shake");
-        gamePanel.classList.remove("tap-impact");
-      }, 280);
+      window.setTimeout(() => burst.remove(), 450);
     }
 
     function triggerFlagImpact(index, flagged) {
@@ -1352,16 +1312,13 @@
         document.body.classList.remove("insane-impact");
         document.body.style.removeProperty("--impact-x");
         document.body.style.removeProperty("--impact-y");
-        document.body.classList.remove("tap-shake");
         gamePanel.classList.remove("detonating");
-        gamePanel.classList.remove("tap-impact");
         gamePanel.classList.remove("victory-impact");
         board.classList.remove("board-ripple");
         window.clearTimeout(impactVisualTimeout);
         window.clearTimeout(victoryTimeout);
         window.clearTimeout(shakeTimeout);
         window.clearTimeout(panelEffectTimeout);
-        window.clearTimeout(tapTimeout);
         if (pendingImpact !== null) endGame(false, pendingImpact);
       }
     }
@@ -1568,9 +1525,6 @@
       window.clearTimeout(panelEffectTimeout);
       window.clearTimeout(impactVisualTimeout);
       window.clearTimeout(victoryTimeout);
-      window.clearTimeout(tapTimeout);
-      document.body.classList.remove("tap-shake");
-      gamePanel.classList.remove("tap-impact");
       restartButton.textContent = "🙂";
 
       const preset = presets[difficultySelect.value];
