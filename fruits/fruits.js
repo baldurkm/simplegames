@@ -8,8 +8,15 @@
   const DANGER_Y = 108;
   const GRAVITY = 0.32;
   const RESTITUTION = 0.16;
-  const SURFACE_FRICTION = 0.42;
-  const FRUIT_FRICTION = 0.5;
+  const SURFACE_FRICTION = 0.55;
+  const WALL_FRICTION = 0.62;
+  const FRUIT_FRICTION = 0.62;
+  const LINEAR_DAMPING = 0.995;
+  const ANGULAR_DAMPING = 0.993;
+  const SQUASH_DURATION = 0.16;
+  const MAX_SQUASH = 0.07;
+  const SQUASH_PER_SPEED = 0.007;
+  const MIN_SQUASH_IMPACT = 1.5;
   const COMBO_WINDOW = 1.5;
   const MAX_COMBO_MULTIPLIER = 5;
   const MAX_DROP_LEVEL = 2;
@@ -72,6 +79,9 @@
     rotation,
     angularVelocity,
     popTime: 0,
+    squash: 0,
+    squashAngle: 0,
+    squashTime: 0,
     radius: FRUITS[level].radius
   });
 
@@ -85,12 +95,33 @@
     const image = new Image();
     image.className = "next-fruit-image";
     image.alt = fruit.name;
+    const face = document.createElement("span");
+    face.className = "next-fruit-face";
+    face.setAttribute("aria-hidden", "true");
+    [-1, 1].forEach((side) => {
+      const eye = document.createElement("span");
+      eye.className = `next-fruit-eye ${side < 0 ? "next-fruit-eye-left" : "next-fruit-eye-right"}`;
+      const pupil = document.createElement("span");
+      pupil.className = "next-fruit-pupil";
+      const glint = document.createElement("span");
+      glint.className = "next-fruit-glint";
+      pupil.appendChild(glint);
+      eye.appendChild(pupil);
+      face.appendChild(eye);
+    });
+    const leftCheek = document.createElement("span");
+    leftCheek.className = "next-fruit-cheek next-fruit-cheek-left";
+    const rightCheek = document.createElement("span");
+    rightCheek.className = "next-fruit-cheek next-fruit-cheek-right";
+    const mouth = document.createElement("span");
+    mouth.className = "next-fruit-mouth";
+    face.append(leftCheek, rightCheek, mouth);
     image.addEventListener("error", () => {
       nextFruitElement.textContent = fruit.emoji;
       console.error(`Unable to load fruit illustration: ${fruit.asset}`);
     });
     image.src = fruit.asset;
-    nextFruitElement.replaceChildren(image);
+    nextFruitElement.replaceChildren(image, face);
     nextNameElement.textContent = fruit.name;
   }
 
@@ -189,7 +220,7 @@
     const direction = side === "left" ? -1 : 1;
     const slipSpeed = fruit.vy + direction * fruit.angularVelocity * fruit.radius;
     const effectiveInverseMass = 1 / mass + fruit.radius * fruit.radius / inertia;
-    const maximumImpulse = SURFACE_FRICTION * mass * impactSpeed;
+    const maximumImpulse = WALL_FRICTION * mass * impactSpeed;
     const frictionImpulse = Math.max(
       -maximumImpulse,
       Math.min(maximumImpulse, -slipSpeed / effectiveInverseMass)
@@ -235,6 +266,16 @@
     aimX = Math.max(WALL + radius, Math.min(WIDTH - WALL - radius, aimX));
   }
 
+  function applyFruitSquash(fruit, impactSpeed, angle) {
+    if (impactSpeed < MIN_SQUASH_IMPACT) return;
+    const amount = Math.min(MAX_SQUASH, impactSpeed * SQUASH_PER_SPEED);
+    if (amount >= fruit.squash) {
+      fruit.squash = amount;
+      fruit.squashAngle = angle;
+    }
+    fruit.squashTime = SQUASH_DURATION;
+  }
+
   function resolveCollision(first, second) {
     const dx = second.x - first.x;
     const dy = second.y - first.y;
@@ -260,6 +301,10 @@
     const relativeVelocity = (second.vx - first.vx) * nx + (second.vy - first.vy) * ny;
     let normalImpulse = 0;
     if (relativeVelocity < 0) {
+      const impactSpeed = -relativeVelocity;
+      const impactAngle = Math.atan2(ny, nx);
+      applyFruitSquash(first, impactSpeed, impactAngle);
+      applyFruitSquash(second, impactSpeed, impactAngle);
       normalImpulse = -(1 + RESTITUTION) * relativeVelocity / inverseMassSum;
       first.vx -= normalImpulse * inverseFirstMass * nx;
       first.vy -= normalImpulse * inverseFirstMass * ny;
@@ -425,22 +470,25 @@
 
     fruits.forEach((fruit) => {
       fruit.popTime = Math.max(0, fruit.popTime - delta);
+      fruit.squashTime = Math.max(0, fruit.squashTime - delta);
       fruit.vy += GRAVITY * delta * 60;
-      fruit.vx *= 0.997;
+      fruit.vx *= LINEAR_DAMPING;
       fruit.vy = Math.min(fruit.vy, 12);
       fruit.rotation += fruit.angularVelocity * delta * 60;
-      fruit.angularVelocity *= 0.998;
+      fruit.angularVelocity *= ANGULAR_DAMPING;
       fruit.x += fruit.vx * delta * 60;
       fruit.y += fruit.vy * delta * 60;
 
       if (fruit.x - fruit.radius < WALL) {
         fruit.x = WALL + fruit.radius;
         const impactSpeed = Math.abs(fruit.vx);
+        applyFruitSquash(fruit, impactSpeed, 0);
         fruit.vx = Math.abs(fruit.vx) * 0.25;
         applyWallFriction(fruit, impactSpeed, "left");
       } else if (fruit.x + fruit.radius > WIDTH - WALL) {
         fruit.x = WIDTH - WALL - fruit.radius;
         const impactSpeed = Math.abs(fruit.vx);
+        applyFruitSquash(fruit, impactSpeed, Math.PI);
         fruit.vx = -Math.abs(fruit.vx) * 0.25;
         applyWallFriction(fruit, impactSpeed, "right");
       }
@@ -448,6 +496,7 @@
       if (fruit.y + fruit.radius > FLOOR) {
         fruit.y = FLOOR - fruit.radius;
         const impactSpeed = Math.abs(fruit.vy);
+        applyFruitSquash(fruit, impactSpeed, -Math.PI / 2);
         fruit.vy = -impactSpeed * RESTITUTION;
         if (Math.abs(fruit.vy) < 0.7) fruit.vy = 0;
         applyFloorFriction(fruit, impactSpeed);
@@ -556,10 +605,14 @@
     const popScale = fruit.popTime > 0
       ? 0.72 + popProgress * 0.28 + Math.sin(popProgress * Math.PI) * 0.16
       : 1;
+    const squashProgress = fruit.squashTime / SQUASH_DURATION;
+    const squash = fruit.squash * Math.sin(squashProgress * Math.PI / 2);
     context.save();
     context.globalAlpha = alpha;
     context.translate(fruit.x, fruit.y);
-    context.rotate(fruit.rotation || 0);
+    context.rotate(fruit.squashAngle);
+    context.scale(1 - squash, 1 + squash);
+    context.rotate((fruit.rotation || 0) - fruit.squashAngle);
     context.scale(popScale, popScale);
     context.shadowColor = "rgba(108, 72, 39, 0.17)";
     context.shadowBlur = 7;
@@ -578,10 +631,51 @@
     if (image.complete && image.naturalWidth > 0) {
       const size = fruit.radius * 2;
       context.drawImage(image, -size / 2, -size / 2, size, size);
+      drawFruitFace();
     } else {
       drawFallbackFruit(fruit, details);
     }
     context.restore();
+    context.restore();
+  }
+
+  function drawFruitFace() {
+    context.save();
+    context.fillStyle = "#fffaf0";
+    context.strokeStyle = "#513c46";
+    context.lineWidth = 1.1;
+
+    [-5.25, 5.25].forEach((eyeX) => {
+      context.beginPath();
+      context.ellipse(eyeX, -1, 4.1, 5.2, 0, 0, Math.PI * 2);
+      context.fill();
+      context.stroke();
+
+      context.beginPath();
+      context.ellipse(eyeX + 1, 0, 2, 3.1, 0, 0, Math.PI * 2);
+      context.fillStyle = "#403440";
+      context.fill();
+
+      context.beginPath();
+      context.arc(eyeX + 0.4, -1.7, 0.9, 0, Math.PI * 2);
+      context.fillStyle = "#fff";
+      context.fill();
+      context.fillStyle = "#fffaf0";
+    });
+
+    context.fillStyle = "rgba(255, 155, 169, 0.68)";
+    context.beginPath();
+    context.ellipse(-10.5, 5, 2.4, 1.5, 0, 0, Math.PI * 2);
+    context.ellipse(10.5, 5, 2.4, 1.5, 0, 0, Math.PI * 2);
+    context.fill();
+
+    context.beginPath();
+    context.moveTo(-4.5, 8);
+    context.quadraticCurveTo(0, 12, 4.5, 8);
+    context.strokeStyle = "#513c46";
+    context.lineWidth = 1.25;
+    context.lineCap = "round";
+    context.stroke();
     context.restore();
   }
 
@@ -680,6 +774,11 @@
 
   canvas.addEventListener("pointermove", setAimFromPointer);
   canvas.addEventListener("pointerdown", (event) => {
+    event.preventDefault();
+    canvas.setPointerCapture(event.pointerId);
+    setAimFromPointer(event);
+  });
+  canvas.addEventListener("pointerup", (event) => {
     event.preventDefault();
     setAimFromPointer(event);
     dropFruit();

@@ -21,17 +21,6 @@
       <circle cx="101" cy="127" r="2"/>
     </g>
     <ellipse cx="100" cy="169" rx="9" ry="4" fill="#547d3f" opacity=".65"/>
-    <g>
-      <ellipse cx="82" cy="111" rx="9" ry="11" fill="#fffaf0" stroke="#526d3e" stroke-width="2.5"/>
-      <ellipse cx="118" cy="111" rx="9" ry="11" fill="#fffaf0" stroke="#526d3e" stroke-width="2.5"/>
-      <ellipse cx="84" cy="113" rx="4" ry="6" fill="#403a35"/>
-      <ellipse cx="120" cy="113" rx="4" ry="6" fill="#403a35"/>
-      <circle cx="83" cy="109" r="2" fill="#fff"/>
-      <circle cx="119" cy="109" r="2" fill="#fff"/>
-      <ellipse cx="64" cy="132" rx="7" ry="4" fill="#f3a18a" opacity=".6"/>
-      <ellipse cx="136" cy="132" rx="7" ry="4" fill="#f3a18a" opacity=".6"/>
-      <path d="M91 137q9 8 18 0" fill="none" stroke="#526d3e" stroke-linecap="round" stroke-width="3"/>
-    </g>
   </g>
   <circle cx="100" cy="100" r="91" fill="none" stroke="#fffde1" stroke-opacity=".7" stroke-width="3"/>
 </svg>
