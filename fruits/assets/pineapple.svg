@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="skin" x1=".1" y1=".1" x2=".9" y2="1">
+      <stop stop-color="#ffe782"/>
+      <stop offset=".48" stop-color="#e9ab37"/>
+      <stop offset="1" stop-color="#bb6d26"/>
+    </linearGradient>
+    <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#91d06e"/>
+      <stop offset="1" stop-color="#286a4a"/>
+    </linearGradient>
+    <clipPath id="body">
+      <path d="M100 59c-38 0-62 30-62 74 0 36 25 55 62 55s62-19 62-55c0-44-24-74-62-74Z"/>
+    </clipPath>
+  </defs>
+  <path d="M100 69C74 41 77 17 87 7c17 18 24 37 18 60C110 32 127 14 145 12c5 24-4 43-34 61 37-18 58-9 65 3-20 16-43 18-72 9 31 7 47 28 42 42-25-5-42-21-51-49-2 30-15 48-33 50-5-21 2-39 25-57-26 16-48 12-59 0 13-18 35-27 66-26Z" fill="url(#leaf)" stroke="#356c43" stroke-linejoin="round" stroke-width="4"/>
+  <path d="M100 59c-38 0-62 30-62 74 0 36 25 55 62 55s62-19 62-55c0-44-24-74-62-74Z" fill="url(#skin)" stroke="#a86628" stroke-width="5"/>
+  <g clip-path="url(#body)" fill="none" stroke="#a66b27" stroke-width="3" opacity=".8">
+    <path d="m25 94 98 102M42 71l116 121M72 55l107 113M35 145l91-95M48 184l112-116M78 199l103-94"/>
+  </g>
+  <g fill="#f7d96b">
+    <circle cx="69" cy="99" r="3"/><circle cx="103" cy="91" r="3"/>
+    <circle cx="133" cy="111" r="3"/><circle cx="79" cy="139" r="3"/>
+    <circle cx="119" cy="151" r="3"/><circle cx="97" cy="177" r="3"/>
+  </g>
+  <path d="M59 91c9-12 20-17 31-17" fill="none" stroke="#fff0a5" stroke-linecap="round" stroke-width="7" opacity=".8"/>
+</svg>

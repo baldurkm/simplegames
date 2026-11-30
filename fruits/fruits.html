@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff8eb">
+  <title>FRUIT DROP</title>
+  <link rel="stylesheet" href="fruits.css">
+</head>
+<body>
+  <main class="page">
+    <header class="page-header">
+      <a class="wordmark" href="../index.html" aria-label="Simple Games home">simple<span>games</span></a>
+      <span class="game-label">A little fruit puzzle</span>
+    </header>
+
+    <section class="game-layout" aria-labelledby="game-title">
+      <div class="game-main">
+        <div class="game-heading">
+          <div>
+            <h1 id="game-title">FRUIT DROP</h1>
+          </div>
+          <div class="game-actions">
+            <button class="sound-button" id="sound-button" type="button" aria-label="Mute sound effects" aria-pressed="true" title="Mute sound effects">🔊</button>
+            <button class="reset-button" id="reset-button" type="button" aria-label="Start a new game">↻ <span>New game</span></button>
+          </div>
+        </div>
+
+        <div class="playfield">
+          <canvas id="game-canvas" width="430" height="620" tabindex="0" aria-label="Fruit Drop game board. Move the pointer and click to drop a fruit."></canvas>
+          <div class="game-overlay" id="game-overlay" hidden>
+            <div class="overlay-card">
+              <span class="overlay-fruit" aria-hidden="true">🍉</span>
+              <h2>Fruit pile-up!</h2>
+              <p>Your score: <strong id="final-score">0</strong></p>
+              <button id="play-again-button" type="button">Play again</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="game-tip"><span aria-hidden="true">✦</span> Merge matching fruits. Chain merges quickly for bonus points!</p>
+      </div>
+
+      <aside class="game-sidebar" aria-label="Game information">
+        <div class="score-card">
+          <span class="card-label">YOUR SCORE</span>
+          <strong id="score">0</strong>
+          <div class="best-score">BEST <span id="best-score">0</span></div>
+        </div>
+
+        <div class="next-card">
+          <span class="card-label">UP NEXT</span>
+          <div class="next-fruit" id="next-fruit" aria-live="polite">🍒</div>
+          <span class="next-name" id="next-name">Cherry</span>
+        </div>
+      </aside>
+    </section>
+  </main>
+  <script src="fruits.js"></script>
+</body>
+</html>

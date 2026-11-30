@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <radialGradient id="skin" cx=".3" cy=".24" r=".85">
+      <stop stop-color="#eff58c"/>
+      <stop offset=".42" stop-color="#b5d957"/>
+      <stop offset="1" stop-color="#66983d"/>
+    </radialGradient>
+    <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#9bd675"/>
+      <stop offset="1" stop-color="#397a49"/>
+    </linearGradient>
+  </defs>
+  <path d="M102 48c-1-13 3-23 14-32" fill="none" stroke="#75553a" stroke-linecap="round" stroke-width="8"/>
+  <path d="M112 32c13-22 37-25 52-14-9 21-25 32-49 31Z" fill="url(#leaf)" stroke="#477d42" stroke-width="4"/>
+  <path d="M100 47c-6 24-18 35-34 50-18 18-25 41-18 61 8 24 29 36 57 36s49-12 57-36c7-20 0-43-18-61-16-15-28-26-34-50Z" fill="url(#skin)" stroke="#729b42" stroke-width="5"/>
+  <path d="M70 101c10-15 21-24 34-28" fill="none" stroke="#f8fac1" stroke-linecap="round" stroke-width="9" opacity=".8"/>
+  <path d="M54 146c4 18 18 29 37 32" fill="none" stroke="#e8f08a" stroke-linecap="round" stroke-width="5" opacity=".6"/>
+  <g fill="#f4ef9a" opacity=".7">
+    <circle cx="72" cy="127" r="2"/><circle cx="128" cy="110" r="2.5"/>
+    <circle cx="137" cy="146" r="2"/><circle cx="90" cy="161" r="2"/>
+  </g>
+</svg>

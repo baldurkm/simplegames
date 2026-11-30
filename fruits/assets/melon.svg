@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <radialGradient id="skin" cx=".32" cy=".22" r=".84">
+      <stop stop-color="#d9efaa"/>
+      <stop offset=".48" stop-color="#9bc970"/>
+      <stop offset="1" stop-color="#5a994d"/>
+    </radialGradient>
+    <clipPath id="body">
+      <ellipse cx="100" cy="105" rx="78" ry="79"/>
+    </clipPath>
+  </defs>
+  <ellipse cx="100" cy="105" rx="78" ry="79" fill="url(#skin)" stroke="#568849" stroke-width="5"/>
+  <g clip-path="url(#body)" fill="none" stroke="#d6e8aa" stroke-width="3" opacity=".78">
+    <path d="M6 38c38 17 66 40 93 79 21 30 44 50 86 69"/>
+    <path d="M-1 70c37 15 61 36 86 70 25 35 48 54 97 71"/>
+    <path d="M17 7c38 20 64 44 92 83 24 34 48 51 84 67"/>
+    <path d="M194 39c-38 17-66 40-93 79-21 30-44 50-86 69"/>
+    <path d="M201 70c-37 15-61 36-86 70-25 35-48 54-97 71"/>
+    <path d="M183 7c-38 20-64 44-92 83-24 34-48 51-84 67"/>
+  </g>
+  <path d="M52 72c14-20 31-30 52-32" fill="none" stroke="#f4f8d3" stroke-linecap="round" stroke-width="9" opacity=".8"/>
+  <ellipse cx="100" cy="105" rx="78" ry="79" fill="none" stroke="#4d8548" stroke-width="4"/>
+</svg>

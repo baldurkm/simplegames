@@ -397,6 +397,61 @@
             background: radial-gradient(ellipse at center, #314d5a, #10151e 75%);
         }
 
+        .fruit-drop-preview {
+            background: linear-gradient(180deg, #fff5dd, #f2d19d);
+        }
+
+        .fruit-drop-preview::before {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 2px;
+            background: repeating-linear-gradient(to bottom, rgb(145 105 63 / 38%) 0 7px, transparent 7px 14px);
+            content: "";
+            transform: translateX(-50%);
+        }
+
+        .fruit-preview-fruit {
+            position: absolute;
+            display: grid;
+            aspect-ratio: 1;
+            place-items: center;
+            border: 3px solid rgb(255 255 255 / 84%);
+            border-radius: 50%;
+            box-shadow: 0 6px 12px rgb(96 60 31 / 18%);
+            line-height: 1;
+        }
+
+        .fruit-preview-main {
+            bottom: 8%;
+            left: calc(50% - 48px);
+            width: 96px;
+            background: #fa9b82;
+            font-size: 3.2rem;
+            transform: rotate(-7deg);
+        }
+
+        .fruit-preview-left {
+            z-index: 1;
+            bottom: 15%;
+            left: calc(50% - 83px);
+            width: 64px;
+            background: #f27b72;
+            font-size: 2.2rem;
+            transform: rotate(9deg);
+        }
+
+        .fruit-preview-right {
+            z-index: 1;
+            right: calc(50% - 83px);
+            bottom: 17%;
+            width: 60px;
+            background: #ffb752;
+            font-size: 2rem;
+            transform: rotate(-8deg);
+        }
+
         .preview-road {
             position: absolute;
             inset: -8% 28%;
@@ -762,7 +817,7 @@
             <div class="section-heading">
                 <h2 class="visually-hidden" id="games-title">Games</h2>
                 <p class="eyebrow">The collection</p>
-                <span class="game-count">06 games to play</span>
+                <span class="game-count">07 games to play</span>
             </div>
 
             <div class="games-grid">
@@ -841,6 +896,20 @@
                         <span class="game-label">Racing · Arcade</span>
                         <h3><a href="cars.html">Night Run</a></h3>
                         <p>Drive flat-out through traffic, overtake rivals, and dodge the cars coming up behind.</p>
+                        <div class="game-meta"><span>Playable in browser</span><span>Desktop + mobile</span></div>
+                    </div>
+                </article>
+
+                <article class="game">
+                    <div class="game-image fruit-drop-preview" aria-hidden="true">
+                        <span class="fruit-preview-fruit fruit-preview-left">🍓</span>
+                        <span class="fruit-preview-fruit fruit-preview-main">🍉</span>
+                        <span class="fruit-preview-fruit fruit-preview-right">🍊</span>
+                    </div>
+                    <div class="game-content">
+                        <span class="game-label">Puzzle · Arcade</span>
+                        <h3><a href="fruits/fruits.html">Fruit Drop</a></h3>
+                        <p>Drop fruit, merge matching pairs, and build combos as the pile grows.</p>
                         <div class="game-meta"><span>Playable in browser</span><span>Desktop + mobile</span></div>
                     </div>
                 </article>
