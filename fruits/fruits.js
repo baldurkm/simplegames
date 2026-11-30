@@ -564,12 +564,24 @@
     context.shadowColor = "rgba(108, 72, 39, 0.17)";
     context.shadowBlur = 7;
     context.shadowOffsetY = 3;
+    context.beginPath();
+    context.arc(0, 0, fruit.radius, 0, Math.PI * 2);
+    context.fillStyle = details.color;
+    context.fill();
+    context.shadowColor = "transparent";
+    context.shadowBlur = 0;
+    context.shadowOffsetY = 0;
+    context.save();
+    context.beginPath();
+    context.arc(0, 0, fruit.radius, 0, Math.PI * 2);
+    context.clip();
     if (image.complete && image.naturalWidth > 0) {
-      const size = fruit.radius * 2.3;
+      const size = fruit.radius * 2;
       context.drawImage(image, -size / 2, -size / 2, size, size);
     } else {
       drawFallbackFruit(fruit, details);
     }
+    context.restore();
     context.restore();
   }
 

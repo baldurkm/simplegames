@@ -1,33 +1,42 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
   <defs>
-    <radialGradient id="grape" cx=".28" cy=".2" r=".9">
-      <stop stop-color="#e2bbff"/>
-      <stop offset=".38" stop-color="#a879dc"/>
-      <stop offset="1" stop-color="#56398f"/>
+    <radialGradient id="grape" cx=".25" cy=".18" r=".9">
+      <stop stop-color="#efc7ff"/>
+      <stop offset=".42" stop-color="#aa79e1"/>
+      <stop offset="1" stop-color="#633a9a"/>
     </radialGradient>
-    <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1">
-      <stop stop-color="#b9e477"/>
-      <stop offset="1" stop-color="#4f984c"/>
-    </linearGradient>
+    <clipPath id="round"><circle cx="100" cy="100" r="91"/></clipPath>
   </defs>
-  <path d="M91 59c3-23 15-34 33-38" fill="none" stroke="#75553a" stroke-linecap="round" stroke-width="8"/>
-  <path d="M102 39c22-25 55-16 67 0-17 16-39 24-67 18Z" fill="url(#leaf)" stroke="#4b8141" stroke-width="4"/>
-  <path d="M112 48c16-5 33-8 48-7" fill="none" stroke="#d4eda2" stroke-linecap="round" stroke-width="3"/>
-  <g stroke="#68469a" stroke-width="4">
-    <circle cx="73" cy="72" r="25" fill="url(#grape)"/>
-    <circle cx="119" cy="70" r="26" fill="url(#grape)"/>
-    <circle cx="151" cy="102" r="24" fill="url(#grape)"/>
-    <circle cx="52" cy="111" r="24" fill="url(#grape)"/>
-    <circle cx="100" cy="112" r="26" fill="url(#grape)"/>
-    <circle cx="133" cy="145" r="23" fill="url(#grape)"/>
-    <circle cx="74" cy="151" r="24" fill="url(#grape)"/>
-    <circle cx="105" cy="181" r="16" fill="url(#grape)"/>
+  <circle cx="100" cy="100" r="95" fill="#8755ba" stroke="#543474" stroke-width="8"/>
+  <g clip-path="url(#round)" stroke="#633d93" stroke-width="4">
+    <circle cx="66" cy="67" r="27" fill="url(#grape)"/>
+    <circle cx="111" cy="61" r="27" fill="url(#grape)"/>
+    <circle cx="145" cy="82" r="27" fill="url(#grape)"/>
+    <circle cx="51" cy="111" r="27" fill="url(#grape)"/>
+    <circle cx="98" cy="104" r="28" fill="url(#grape)"/>
+    <circle cx="147" cy="124" r="27" fill="url(#grape)"/>
+    <circle cx="69" cy="151" r="27" fill="url(#grape)"/>
+    <circle cx="112" cy="151" r="27" fill="url(#grape)"/>
+    <path d="M89 45c3-18 15-27 30-31" fill="none" stroke="#397441" stroke-linecap="round" stroke-width="8"/>
+    <path d="M104 27c18-19 42-16 54-5-10 18-29 26-52 21Z" fill="#83ca60" stroke="#397441" stroke-width="4"/>
   </g>
-  <g fill="#fff" opacity=".48">
-    <ellipse cx="64" cy="63" rx="7" ry="10" transform="rotate(-30 64 63)"/>
-    <ellipse cx="110" cy="60" rx="7" ry="10" transform="rotate(-30 110 60)"/>
-    <ellipse cx="43" cy="102" rx="6" ry="9" transform="rotate(-30 43 102)"/>
-    <ellipse cx="91" cy="103" rx="7" ry="10" transform="rotate(-30 91 103)"/>
-    <ellipse cx="65" cy="142" rx="6" ry="9" transform="rotate(-30 65 142)"/>
+  <g fill="#fff" opacity=".55">
+    <ellipse cx="56" cy="58" rx="7" ry="11" transform="rotate(-25 56 58)"/>
+    <ellipse cx="101" cy="52" rx="7" ry="11" transform="rotate(-25 101 52)"/>
+    <ellipse cx="40" cy="102" rx="7" ry="11" transform="rotate(-25 40 102)"/>
+    <ellipse cx="86" cy="95" rx="7" ry="11" transform="rotate(-25 86 95)"/>
+    <ellipse cx="57" cy="143" rx="7" ry="11" transform="rotate(-25 57 143)"/>
   </g>
+  <g>
+    <ellipse cx="82" cy="108" rx="9" ry="11" fill="#fffaf0" stroke="#513c46" stroke-width="2.5"/>
+    <ellipse cx="118" cy="108" rx="9" ry="11" fill="#fffaf0" stroke="#513c46" stroke-width="2.5"/>
+    <ellipse cx="84" cy="110" rx="4" ry="6" fill="#40313f"/>
+    <ellipse cx="120" cy="110" rx="4" ry="6" fill="#40313f"/>
+    <circle cx="83" cy="106" r="2" fill="#fff"/>
+    <circle cx="119" cy="106" r="2" fill="#fff"/>
+    <ellipse cx="65" cy="127" rx="7" ry="4" fill="#ffb6c4" opacity=".65"/>
+    <ellipse cx="135" cy="127" rx="7" ry="4" fill="#ffb6c4" opacity=".65"/>
+    <path d="M91 133q9 8 18 0" fill="none" stroke="#513c46" stroke-linecap="round" stroke-width="3"/>
+  </g>
+  <circle cx="100" cy="100" r="91" fill="none" stroke="#fff4e6" stroke-opacity=".7" stroke-width="3"/>
 </svg>
