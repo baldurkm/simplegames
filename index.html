@@ -452,6 +452,60 @@
             transform: rotate(-8deg);
         }
 
+        .petty-preview {
+            background:
+                linear-gradient(90deg, transparent 49.5%, rgb(255 255 255 / 75%) 49.5% 50.5%, transparent 50.5%),
+                linear-gradient(180deg, #65bfe3 0 58%, #59627a 58%);
+        }
+
+        .petty-preview::before {
+            position: absolute;
+            bottom: 22%;
+            left: 50%;
+            width: 58%;
+            height: 7px;
+            border: 3px solid #f2cf26;
+            border-radius: 50%;
+            content: "";
+            transform: translateX(-50%);
+            box-shadow: 0 12px 0 #f2cf26;
+        }
+
+        .petty-fighter {
+            position: absolute;
+            bottom: 17%;
+            width: 34px;
+            height: 62px;
+            border: 3px solid #171d31;
+            border-radius: 18px 18px 8px 8px;
+            background: #d2475e;
+            box-shadow: 0 7px 0 rgb(23 29 49 / 20%);
+        }
+
+        .petty-fighter::before {
+            position: absolute;
+            top: -18px;
+            left: 50%;
+            width: 30px;
+            height: 30px;
+            border: 3px solid #171d31;
+            border-radius: 50%;
+            background: #ffd69b;
+            content: "";
+            transform: translateX(-50%);
+        }
+
+        .petty-fighter.left {
+            left: calc(50% - 92px);
+            transform: rotate(-18deg);
+        }
+
+        .petty-fighter.right {
+            right: calc(50% - 92px);
+            background: #3868ab;
+            transform: rotate(18deg);
+        }
+
         .preview-road {
             position: absolute;
             inset: -8% 28%;
@@ -817,7 +871,7 @@
             <div class="section-heading">
                 <h2 class="visually-hidden" id="games-title">Games</h2>
                 <p class="eyebrow">The collection</p>
-                <span class="game-count">07 games to play</span>
+                <span class="game-count">08 games to play</span>
             </div>
 
             <div class="games-grid">
@@ -911,6 +965,19 @@
                         <h3><a href="fruits/fruits.html">Fruit Drop</a></h3>
                         <p>Drop fruit, merge matching pairs, and build combos as the pile grows.</p>
                         <div class="game-meta"><span>Playable in browser</span><span>Desktop + mobile</span></div>
+                    </div>
+                </article>
+
+                <article class="game">
+                    <div class="game-image petty-preview" aria-hidden="true">
+                        <span class="petty-fighter left"></span>
+                        <span class="petty-fighter right"></span>
+                    </div>
+                    <div class="game-content">
+                        <span class="game-label">Fighting · Party</span>
+                        <h3><a href="petty-grievances/">Petty Grievances</a></h3>
+                        <p>A physics brawler about ordinary people settling very ordinary disputes.</p>
+                        <div class="game-meta"><span>1–2 players</span><span>Keyboard</span></div>
                     </div>
                 </article>
             </div>

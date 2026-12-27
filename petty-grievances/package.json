@@ -1,0 +1,11 @@
+{
+  "name": "petty-grievances",
+  "private": true,
+  "scripts": {
+    "build:renderer": "node scripts/build-renderer.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "three": "^0.183.0"
+  }
+}
