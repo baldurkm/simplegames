@@ -45,23 +45,27 @@
     uniform float uFloorY;
     uniform int uShadowLightCount;
     uniform vec3 uShadowLights[4];
+    uniform vec2 uShadowDirections[4];
+    uniform float uShadowDirectional[4];
 
     void main() {
       vec4 shadows = vec4(0.);
       if (1. - vUv.y > uFloorY - .025 && texture2D(uCasters, vUv).a < .08) {
         for (int i = 0; i < 4; i++) {
           if (i < uShadowLightCount) {
+            bool directional = uShadowDirectional[i] > .5;
             vec2 delta = uShadowLights[i].xy - vUv;
             float distanceToLight = length(delta * uAspect);
-            if (distanceToLight < uShadowLights[i].z && distanceToLight > .01) {
-              vec2 stepUv = delta / 20.;
+            float rayLength = directional ? .5 : distanceToLight;
+            if ((directional || distanceToLight < uShadowLights[i].z) && (directional || distanceToLight > .01)) {
+              vec2 stepUv = directional ? -uShadowDirections[i] / uAspect * rayLength / 20. : delta / 20.;
               float blocker = 0.;
               float blockerDistance = 1.;
               for (int rayStep = 1; rayStep < 20; rayStep++) {
                 float casterAlpha = texture2D(uCasters, vUv + stepUv * float(rayStep)).a;
                 if (casterAlpha > .08) {
                   blocker = max(blocker, casterAlpha);
-                  if (blockerDistance > .99) blockerDistance = distanceToLight * float(rayStep) / 20.;
+                  if (blockerDistance > .99) blockerDistance = rayLength * float(rayStep) / 20.;
                 }
               }
               float reach = 1. - smoothstep(.075, .12, blockerDistance);
@@ -91,6 +95,7 @@
     uniform vec4 uLightColors[8];
     uniform vec4 uLightDirections[8];
     uniform float uLightShadowIndices[8];
+    uniform float uLightDirectional[8];
 
     void main() {
       vec3 source = texture2D(uScene, vUv).rgb;
@@ -102,11 +107,14 @@
         if (i < uLightCount) {
           vec2 delta = (uLights[i].xy - vUv) * uAspect;
           float distanceToLight = length(delta);
-          float falloff = pow(max(0., 1. - distanceToLight / uLights[i].z), 2.);
-          vec3 lightDirection = normalize(vec3(delta, .72));
+          float directional = uLightDirectional[i];
+          float falloff = directional > .5 ? 1. : pow(max(0., 1. - distanceToLight / uLights[i].z), 2.);
+          vec3 lightDirection = directional > .5
+            ? normalize(vec3(-uLightDirections[i].xy, .72))
+            : normalize(vec3(delta, .72));
           float diffuse = .18 + .82 * max(dot(normal, lightDirection), 0.);
           float cone = 1.;
-          if (uLightColors[i].a > .5) {
+          if (uLightColors[i].a > .5 && directional < .5) {
             float facing = dot(normalize(-delta), normalize(uLightDirections[i].xy));
             cone = smoothstep(uLightDirections[i].z, uLightDirections[i].w, facing);
           }
@@ -277,12 +285,17 @@
 
       const shadowLights = lights.filter(light => light.castShadow).slice(0, 4);
       const shadowIndices = lights.map(light => shadowLights.indexOf(light));
-      const shadowData = new Float32Array(12);
+      const shadowData = new Float32Array(12), shadowDirections = new Float32Array(8), shadowDirectional = new Float32Array(4);
       for (let i = 0; i < shadowLights.length; i++) {
         const light = shadowLights[i], j = i * 3;
         shadowData[j] = light.x;
         shadowData[j + 1] = light.y;
         shadowData[j + 2] = light.radius;
+        shadowDirectional[i] = light.directional ? 1 : 0;
+        if (light.direction) {
+          shadowDirections[i * 2] = light.direction[0];
+          shadowDirections[i * 2 + 1] = light.direction[1];
+        }
       }
       gl.bindFramebuffer(gl.FRAMEBUFFER, this.shadowFramebuffer);
       gl.viewport(0, 0, this.shadowWidth, this.shadowHeight);
@@ -292,6 +305,8 @@
       gl.uniform1f(gl.getUniformLocation(this.shadowProgram, 'uFloorY'), lights.floorY == null ? .8 : lights.floorY);
       gl.uniform1i(gl.getUniformLocation(this.shadowProgram, 'uShadowLightCount'), shadowLights.length);
       gl.uniform3fv(gl.getUniformLocation(this.shadowProgram, 'uShadowLights[0]'), shadowData);
+      gl.uniform2fv(gl.getUniformLocation(this.shadowProgram, 'uShadowDirections[0]'), shadowDirections);
+      gl.uniform1fv(gl.getUniformLocation(this.shadowProgram, 'uShadowDirectional[0]'), shadowDirectional);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -300,7 +315,7 @@
       this.bindTexture(this.lightingProgram, 'uScene', this.sceneTexture, 0);
       this.bindTexture(this.lightingProgram, 'uNormalMap', this.normalTexture, 1);
       this.bindTexture(this.lightingProgram, 'uShadowMap', this.shadowTexture, 2);
-      const count = Math.min(lights.length, 8), positions = new Float32Array(32), colors = new Float32Array(32), directions = new Float32Array(32);
+      const count = Math.min(lights.length, 8), positions = new Float32Array(32), colors = new Float32Array(32), directions = new Float32Array(32), directional = new Float32Array(8);
       const lightShadowIndices = new Float32Array(8);
       lightShadowIndices.fill(-1);
       for (let i = 0; i < count; i++) {
@@ -309,6 +324,7 @@
         positions[j + 1] = light.y;
         positions[j + 2] = Math.max(.001, light.radius);
         positions[j + 3] = light.intensity;
+        directional[i] = light.directional ? 1 : 0;
         colors[j] = light.color[0];
         colors[j + 1] = light.color[1];
         colors[j + 2] = light.color[2];
@@ -329,6 +345,7 @@
       gl.uniform4fv(gl.getUniformLocation(this.lightingProgram, 'uLightColors[0]'), colors);
       gl.uniform4fv(gl.getUniformLocation(this.lightingProgram, 'uLightDirections[0]'), directions);
       gl.uniform1fv(gl.getUniformLocation(this.lightingProgram, 'uLightShadowIndices[0]'), lightShadowIndices);
+      gl.uniform1fv(gl.getUniformLocation(this.lightingProgram, 'uLightDirectional[0]'), directional);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       return true;
     }

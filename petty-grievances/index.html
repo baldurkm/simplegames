@@ -891,6 +891,7 @@ const PLACES = {
   park: { sky: ['#5cc3e6', '#d3f0ee'], ground: '#59627a', back(g, w, t, v) {
     const x = v.x * .35; // far town
     g.save(); g.translate(x, 0); for (let i = -9; i < 10; i++) { const h = 60 + (i * i * 37 % 50); g.fillStyle = '#a4d9e4'; g.fillRect(i * 150, -h - 40, 120, h + 40); g.beginPath(); g.moveTo(i * 150 - 8, -h - 40); g.lineTo(i * 150 + 60, -h - 84); g.lineTo(i * 150 + 128, -h - 40); g.fill(); } g.restore();
+    g.save(); g.translate(v.x * .12, 0); const halo = g.createRadialGradient(-300, -455, 18, -300, -455, 210); halo.addColorStop(0, 'rgba(255,235,181,.34)'); halo.addColorStop(1, 'rgba(255,235,181,0)'); g.fillStyle = halo; g.fillRect(-520, -675, 440, 440); blob(g, -300, -455, 27, '#fff0bd', 0); g.restore();
     g.save(); g.translate(v.x * .25, 0); for (const [cx, cy, s] of [[-520, -470, 1], [180, -520, 1.3], [760, -440, .9]]) { g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.arc(cx + t * 3 % 200, cy, 32 * s, 0, 7); g.arc(cx + 40 * s + t * 3 % 200, cy - 14 * s, 40 * s, 0, 7); g.arc(cx + 88 * s + t * 3 % 200, cy, 30 * s, 0, 7); g.fill(); } g.restore();
     g.save(); g.translate(v.x * .12, 0); // the shop
     const demo = w && w.demo, top = demo ? -196 : -330;
@@ -911,7 +912,7 @@ const PLACES = {
   office: { sky: ['#f4c24a', '#f7cf69'], ground: '#2e4a86', back(g, w, t, v) {
     g.fillStyle = '#fff'; g.fillRect(-2000, -620, 4000, 40); g.save(); g.translate(v.x * .1, 74);
     for (let i = -4; i < 5; i++) { const x = i * 330 + 20; if (i === 0) continue; box(g, x - 120, -480, 240, 220, 4, '#8fd3ea', 6); g.fillStyle = '#bfe9f0'; g.beginPath(); g.moveTo(x - 118, -300); g.lineTo(x - 40, -478); g.lineTo(x + 10, -478); g.lineTo(x - 90, -262); g.lineTo(x - 118, -262); g.fill(); g.fillStyle = '#6fb4d0'; for (let k = 0; k < 4; k++) g.fillRect(x - 110 + k * 58, -262 - 60 - (k * 53 % 70), 46, 60 + (k * 53 % 70)); line(g, [[x, -478], [x, -262]], INK, 5); }
-    for (let i = -5; i < 6; i++) { box(g, i * 300 - 100, -612, 200, 16, 3, '#fffdf0', 0); }
+    for (const x of [-450, -150, 150, 450]) { box(g, x - 82, -548, 164, 32, 8, '#d8d9d4', 4); box(g, x - 70, -543, 140, 19, 6, '#fff9df', 2); line(g, [[x - 58, -539], [x + 58, -539]], '#fff', 2); }
     // the thermostat, the only thing anyone here cares about
     const d = w ? (w.f[0].dig - w.f[1].dig) / 100 : 0, T = 21 + d * 3; box(g, -106, -482, 212, 150, 20, '#fdfdfb', 6); box(g, -84, -462, 168, 84, 8, d > .08 ? '#ffb199' : d < -.08 ? '#a9d4ff' : '#d8ead0', 4); txt(g, T.toFixed(1) + '°', 4, -417, 54, INK, 'center'); blob(g, -52, -354, 9, P1C); blob(g, 0, -354, 9, '#d5d9e2'); blob(g, 52, -354, 9, P2C); g.restore();
     if (v.fx && v.fx.dim > 0) { g.fillStyle = 'rgba(27,33,48,.28)'; g.fillRect(-2000, -900, 4000, 900); } // the lights wince
@@ -923,6 +924,7 @@ const PLACES = {
   plane: { sky: ['#e9eef3', '#f6f8fa'], ground: '#5a2b57', back(g, w, t, v) {
     g.fillStyle = '#cfd8e2'; g.fillRect(-2000, -640, 4000, 240); g.save(); g.translate(v.x * .06, 0);
     for (let i = -6; i < 7; i++) { const x = i * 190; box(g, x - 90, -520, 180, 104, 18, '#fff', 4); line(g, [[x - 18, -432], [x + 18, -432]], '#8d97aa', 6); }
+    for (const x of [-330, 330]) { box(g, x - 68, -412, 136, 27, 9, '#c8d1da', 4); box(g, x - 57, -408, 114, 16, 6, '#fff0c8', 2); for (const dx of [-34, 0, 34]) blob(g, x + dx, -400, 3.5, '#fffdf1', 0); }
     for (let i = -6; i < 7; i++) { const x = i * 190 + 95; g.save(); g.beginPath(); g.roundRect(x - 38, -350, 76, 104, 32); g.fillStyle = '#3fa9dd'; g.fill(); g.clip(); g.fillStyle = '#8fd3ea'; g.fillRect(x - 40, -292, 80, 60); g.fillStyle = '#fff'; const s = (t * 60 + i * 90) % 260 - 90; g.beginPath(); g.arc(x + 40 - s, -278, 17, 0, 7); g.arc(x + 62 - s, -286, 22, 0, 7); g.arc(x + 86 - s, -276, 16, 0, 7); g.fill(); g.restore(); g.beginPath(); g.roundRect(x - 38, -350, 76, 104, 32); g.lineWidth = 9; g.strokeStyle = '#c3cdd9'; g.stroke(); g.lineWidth = 3; g.strokeStyle = INK; g.stroke(); }
     // seats, row 23 in the middle
     for (let i = -7; i < 8; i++) { const x = i * 116, me = i === 0 || i === 1; g.save(); g.translate(x - 58, 0); box(g, -46, -190, 92, 168, 20, me ? '#e2a21a' : '#8a3f86', 4); box(g, -34, -206, 68, 44, 12, me ? '#ffc917' : '#a45aa0', 4); box(g, -40, -84, 80, 40, 10, me ? '#ffc917' : '#a45aa0', 4); g.restore(); }
@@ -1436,9 +1438,9 @@ function lightingSources(w, camera, cw, chh, fy, time, marks, reducedMotion) {
   };
   const lights = [];
   lights.floorY = (fy + (-viewY + (camera.sy || 0)) * zoom) / chh;
-  const add = (x, y, radius, intensity, color, direction, outer = .48, inner = .78, castsShadow = !!direction) => {
+  const add = (x, y, radius, intensity, color, direction, outer = .48, inner = .78, castsShadow = !!direction, directional = false) => {
     const position = toUv(x, y);
-    const light = { x: position[0], y: position[1], radius: radius * zoom / minDim, intensity, color: linearLightColor(color) };
+    const light = { x: position[0], y: position[1], radius: radius * zoom / minDim, intensity, color: linearLightColor(color), directional };
     if (direction) {
       const target = toUv(direction[0], direction[1]);
       let dx = (target[0] - position[0]) * aspectX, dy = (target[1] - position[1]) * aspectY;
@@ -1453,22 +1455,28 @@ function lightingSources(w, camera, cw, chh, fy, time, marks, reducedMotion) {
   const pulse = reducedMotion ? 1 : .94 + .06 * Math.sin(time * 1.7);
 
   if (w.sg.id === 'park') {
-    const drift = reducedMotion ? 0 : Math.sin(time * .32) * 110;
-    add(-550, -680, 1300, 2.4 * pulse, 0xffc47a, [-230 + drift, -8], .42, .76);
-    add(550, -680, 1300, 2.2 * pulse, 0x82baff, [230 + drift * .7, -8], .42, .76, false);
+    const sunX = -300 + camera.x * .12;
+    add(sunX, -455, 1500, .9, 0xffe2b0, [sunX + 900, 0], .3, .65, true, true);
     const alarm = clamp((marks.alarm || 0) / 3.2, 0, 1);
-    if (alarm > 0) for (const x of [-910, -810]) add(x, -105, 570, alarm * 2.2, 0xffedc4, [x + 550, -12], .72, .9, false);
+    if (alarm > 0) {
+      add(-474, -78, 650, alarm * 1.7, 0xfff0c2, [80, -10], .72, .9, false);
+      add(-792, -80, 420, alarm * .9, 0xff6548, [-980, -12], .72, .9, false);
+    }
   } else if (w.sg.id === 'office') {
     const difference = (w.f[0].dig - w.f[1].dig) / 100;
-    for (const x of [-520, 0, 520]) {
-      const sway = reducedMotion ? 0 : Math.sin(time * .5 + x * .008) * 58;
-      add(x, -650, 1200, 1.9 * pulse, 0xffe7b5, [x + sway, 0], .48, .78, x === 0);
+    for (const x of [-450, -150, 150, 450]) {
+      const sourceX = x + camera.x * .1;
+      const sway = reducedMotion ? 0 : Math.sin(time * .5 + x * .008) * 24;
+      add(sourceX, -474, 1280, .46 * pulse, 0xffedcf, [sourceX + sway, -5], .12, .34, x === -150);
     }
     const thermostatColor = difference > .1 ? 0xff6548 : difference < -.1 ? 0x4b9dff : 0xffdc9d;
-    add(0, -410, 410, .72 + clamp(Math.abs(difference), 0, 1) * .55, thermostatColor);
+    add(camera.x * .1, -343, 330, .42 + clamp(Math.abs(difference), 0, 1) * .28, thermostatColor);
   } else {
-    for (const x of [-330, 330]) add(x, -635, 1200, 1.9 * pulse, 0xffe2ae, [x, -10], .48, .78, x === -330);
-    for (const x of [-285, 285]) add(x, -295, 245, .95, 0x5cbfff);
+    for (const x of [-330, 330]) {
+      const sourceX = x + camera.x * .06;
+      add(sourceX, -398, 1100, .65 * pulse, 0xffe7c1, [sourceX, -8], .1, .34, x === -330);
+    }
+    for (const x of [-285, 285]) add(x + camera.x * .06, -295, 520, .58, 0x82cfff);
     const turbulence = clamp(marks.mask || 0, 0, 1);
     if (turbulence > 0) add(0, -400, 490, turbulence * 1.8 * pulse, 0xff4935);
   }
@@ -1492,7 +1500,8 @@ function render() {
   drawRoundReveal(g, cv.width, cv.height, m);
   if (cuts.length && m) drawCut(g, cv.width, cv.height, cuts[0]);
   drawFinale(g, cv.width, cv.height, m, world, now);
-  const rendered = lighting && lighting.render(cv, spriteCanvas, casterCanvas, bare ? [] : lightingSources(world, cam, cv.width, cv.height, cv.height * fy, now, marks, calm.matches), bare ? 1 : .15);
+  const ambient = world.sg.id === 'park' ? .24 : world.sg.id === 'plane' ? .28 : .21;
+  const rendered = lighting && lighting.render(cv, spriteCanvas, casterCanvas, bare ? [] : lightingSources(world, cam, cv.width, cv.height, cv.height * fy, now, marks, calm.matches), bare ? 1 : ambient);
   lightingCanvas.style.display = rendered ? 'block' : 'none';
   cv.style.opacity = rendered ? '0' : '1';
 }

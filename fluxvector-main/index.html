@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+<title>Flux Vector</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.90.0/phaser.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="loadingScreen">
+  <div id="loadLogo">
+    <h1 id="loadTitle">FLUX VECTOR</h1>
+    <p id="loadTagline">Build · Defend · Evolve</p>
+  </div>
+  <div id="loadBarTrack"><div id="loadBarFill"></div></div>
+  <p id="loadStatus">Loading…</p>
+</div>
+<div id="wrap">
+  <div id="left">
+    <div id="topbar">
+      <div class="stat"><div class="lbl">Flux ⬡</div><div class="val" id="sFlux">0</div></div>
+      <div class="stat"><div class="lbl">Shards ◆</div><div class="val" id="sShards">0</div></div>
+      <div class="stat"><div class="lbl">Base</div><div class="val" id="sBase">0</div></div>
+      <div class="stat"><div class="lbl">Wave</div><div class="val" id="sWave">0/10</div></div>
+      <div class="stat"><div class="lbl">Gatherers</div><div class="val" id="sGath">0</div></div>
+      <div class="stat"><div class="lbl">⬡ Income</div><div class="val" id="sRate">3</div></div>
+      <div class="stat"><div class="lbl">DPS</div><div class="val" id="sDps">0</div></div>
+    </div>
+    <div id="boardWrap">
+      <div id="game"></div>
+      <div id="overlay">
+        <h2 id="ovTitle"></h2>
+        <p id="ovText"></p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+          <button class="primary" id="ovBtn" style="padding:11px 22px">Quick Play</button>
+          <button class="ghost" id="campaignBtn" style="padding:11px 22px;display:none">Campaign Mode</button>
+        </div>
+      </div>
+      <div id="campaignMap">
+        <div id="campaignMapHeader">
+          <span id="campaignActLabel">Act I</span>
+          <span id="campaignEchoes">0 ◇</span>
+        </div>
+        <div id="campaignMapArea">
+          <svg id="campaignMapLines" style="position:absolute;inset:0;pointer-events:none"></svg>
+          <div id="campaignMapNodes"></div>
+        </div>
+        <div id="campaignMapFooter">
+          <button class="ghost" id="campaignMenuBtn">← Menu</button>
+          <button class="ghost" id="perkShopBtn">Upgrades ◇</button>
+          <button class="ghost" id="campaignAbandonBtn">Abandon Run</button>
+        </div>
+      </div>
+      <div id="nodeCompleteScreen">
+        <h2>Node Secured</h2>
+        <p id="nodeCompleteText">The stronghold held every wave.</p>
+        <div class="echoReward">+<span id="nodeCompleteEchoCount">0</span> ◇ Echoes</div>
+        <button class="primary" id="nodeCompleteBtn" style="padding:11px 22px">Return to Map</button>
+      </div>
+      <div id="runEndScreen">
+        <h2 id="runEndTitle">Stronghold Overrun</h2>
+        <p><span id="runEndNodes">0</span> nodes held before collapse.</p>
+        <div class="echoReward">+<span id="runEndEchoCount">0</span> ◇ Echoes earned</div>
+        <button class="primary" id="runEndNewRunBtn" style="padding:11px 22px">New Run</button>
+      </div>
+      <div id="perkSelection">
+        <div class="perkShopHeader">
+          <div>
+            <h3>Choose upgrades for this run</h3>
+            <div id="perkSelectionSub"></div>
+          </div>
+          <span id="perkSelCount">0 / 3 selected</span>
+          <button class="primary" id="perkSelStartBtn" style="padding:8px 20px">Start Run</button>
+        </div>
+        <div id="perkSelGrid"></div>
+      </div>
+      <div id="perkShop">
+        <div class="perkShopHeader">
+          <h3 id="perkShopTitle">Upgrades</h3>
+          <span id="perkShopEchoes">0 ◇</span>
+          <button class="ghost" id="perkShopCloseBtn">✕ Close</button>
+        </div>
+        <p id="perkShopReadOnlyNote" style="display:none;font-size:11px;color:var(--dim)">View only — purchases available inside Campaign runs.</p>
+        <div id="perkGrid"></div>
+      </div>
+      <div id="pauseMenu">
+        <h2>Paused</h2>
+        <button class="primary" id="pauseResumeBtn" style="padding:10px 32px">Resume</button>
+        <button class="ghost" id="pauseMenuBtn" style="padding:10px 32px">Exit to Main Menu</button>
+        <button class="ghost" id="pauseAbandonBtn" style="padding:10px 32px">Abandon Run</button>
+      </div>
+      <div id="mainMenu">
+        <div id="mmLogo">
+          <h1 id="mmTitle">FLUX VECTOR</h1>
+          <p id="mmTagline">Build · Defend · Evolve</p>
+        </div>
+        <button class="mmHeroBtn" id="mmCampaignBtn">
+          <div class="mmHeroBtnTitle" id="mmCampaignTitle">Campaign Mode</div>
+          <div class="mmHeroBtnSub" id="mmCampaignSub">3-act run · earn echoes · unlock perks</div>
+        </button>
+        <div id="mmSecRow">
+          <button class="mmSecBtn" id="mmQuickPlayBtn">
+            <div class="mmSecBtnTitle">Quick Play</div>
+            <div class="mmSecBtnSub">single map · no meta</div>
+          </button>
+          <button class="mmSecBtn" id="mmEndlessBtn">
+            <div class="mmSecBtnTitle">Endless</div>
+            <div class="mmSecBtnSub">how far can you go?</div>
+          </button>
+        </div>
+        <div id="mmTertiaryRow">
+          <button class="ghost" id="mmHowToPlayBtn">How to Play</button>
+          <button class="ghost" id="mmStatsBtn">Stats</button>
+          <button class="ghost" id="mmUpgradesBtn">Upgrades ◇</button>
+        </div>
+        <div id="mmFooter">
+          <span id="mmEchoBalance"></span>
+        </div>
+      </div>
+      <div id="howToPlayScreen">
+        <div class="htpInner">
+          <h2>How to Play</h2>
+          <div id="howToPlayContent">
+            <div class="htpSection"><h4>Resources</h4>
+              <p><strong>Flux ⬡</strong> — used to build walls and gatherers. Trickles in over time; gatherers on resource nodes boost income during active waves.</p>
+              <p><strong>Shards ◆</strong> — used to buy and research towers. Earned by defeating enemies and surviving waves.</p>
+            </div>
+            <div class="htpSection"><h4>Building</h4>
+              <p>Place <strong>Walls</strong> to redirect enemies toward your towers. Enemies always pathfind toward the base — funneling is the key skill.</p>
+              <p><strong>Gatherers</strong> can only be placed on resource nodes (rough terrain marked on the map). They generate bonus Flux during active waves.</p>
+            </div>
+            <div class="htpSection"><h4>Towers &amp; Research</h4>
+              <p>Buy towers from the Build panel using Shards. Open the <strong>Research Lab</strong> to spend Flux unlocking tower evolutions, then evolve placed towers in-field by selecting them.</p>
+            </div>
+            <div class="htpSection"><h4>Campaign</h4>
+              <p>Three acts, each with combat nodes, an elite encounter, and a boss. Complete nodes to earn <strong>◇ Echoes</strong> — spend them in the Upgrades shop to permanently unlock run perks that carry between nodes.</p>
+            </div>
+            <div class="htpSection"><h4>Endless</h4>
+              <p>Waves never stop and the budget scales up every wave. Your best wave reached is tracked as a high score.</p>
+            </div>
+          </div>
+          <button class="primary" id="howToPlayCloseBtn" style="padding:10px 28px">Got it</button>
+        </div>
+      </div>
+      <div id="statsScreen">
+        <div class="htpInner">
+          <h2>Statistics</h2>
+          <div id="statsContent"></div>
+          <button class="ghost" id="statsCloseBtn" style="padding:10px 28px">Close</button>
+        </div>
+      </div>
+      <div id="confirmPopup">
+        <p id="confirmMsg"></p>
+        <div style="display:flex;gap:8px;justify-content:center">
+          <button class="primary" id="confirmOkBtn" style="padding:8px 18px">Abandon</button>
+          <button class="ghost" id="confirmCancelBtn" style="padding:8px 18px">Cancel</button>
+        </div>
+      </div>
+      <div id="techPopup">
+        <div class="techHeader">
+          <h3>Research Lab</h3>
+          <button class="ghost" id="techCloseBtn">✕ Close</button>
+        </div>
+        <div class="techGrid" id="techGrid"></div>
+      </div>
+      <div id="upgradePopup">
+        <h3 id="upgradePopupTitle">Evolve Tower</h3>
+        <div class="upgradeOptions" id="upgradeOptions">
+          <button class="upgradeOption" id="upgradeOpt0">
+            <div class="upgradeOptIcon" id="upgradeIcon0"></div>
+            <div class="upgradeOptName" id="upgradeName0"></div>
+            <div class="upgradeOptDesc" id="upgradeDesc0"></div>
+            <div class="upgradeOptCost" id="upgradeCost0"></div>
+          </button>
+          <button class="upgradeOption" id="upgradeOpt1">
+            <div class="upgradeOptIcon" id="upgradeIcon1"></div>
+            <div class="upgradeOptName" id="upgradeName1"></div>
+            <div class="upgradeOptDesc" id="upgradeDesc1"></div>
+            <div class="upgradeOptCost" id="upgradeCost1"></div>
+          </button>
+        </div>
+        <button class="ghost" id="upgradePopupCancel">Cancel</button>
+      </div>
+    </div>
+    <div id="msg">Build defenses, then start the wave. Right-drag or WASD to pan.</div>
+  </div>
+
+  <div id="panel">
+    <div class="card buildCard">
+      <h3>Build</h3>
+      <div class="buildgrid">
+        <button data-tool="wall" id="bWall" data-tooltip="Blocks enemy movement">Wall<span class="bcost">5 ⬡</span></button>
+        <button data-tool="pulse" id="bPulse" data-tooltip="Fast, short-range attacks">Pulse<span class="bcost">40 ◆</span></button>
+        <button data-tool="lance" id="bLance" data-tooltip="Slow, long-range, high damage">Lance<span class="bcost">70 ◆</span></button>
+        <button data-tool="field" id="bField" data-tooltip="Slows enemies in range">Field<span class="bcost">55 ◆</span></button>
+        <button data-tool="gather" id="bGather" data-tooltip="Generates Flux on resource nodes">Gatherer<span class="bcost">60 ⬡ · node</span></button>
+        <button data-tool="sell" id="bSell" data-tooltip="Refund 50% of placement cost">Sell<span class="bcost">50% ⬡+◆</span></button>
+        <button data-tool="mortar"  id="bMortar"  class="act2tower" data-tooltip="Explosive area damage">Mortar<span class="bcost">90 ◆</span></button>
+        <button data-tool="barrier" id="bBarrier" class="act2tower" data-tooltip="Roots enemies in place">Barrier<span class="bcost">65 ◆</span></button>
+        <button data-tool="void"    id="bVoid"    class="act3tower" data-tooltip="Powerful, very slow single shots">Void<span class="bcost">130 ◆</span></button>
+        <button data-tool="lattice" id="bLattice" class="act3tower" data-tooltip="Boosts nearby tower fire rate">Lattice<span class="bcost">80 ◆</span></button>
+      </div>
+    </div>
+    <div class="card" id="selCard" style="display:none">
+      <h3 id="selTitle">Tower</h3>
+      <div id="selPanel"></div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="ghost full" id="sellBtn">Sell</button>
+        <button class="ghost full" id="upgradeBtn" style="display:none">Evolve</button>
+      </div>
+    </div>
+    <div class="card researchCard">
+      <button class="ghost full" id="techBtn">Research</button>
+    </div>
+    <div class="card actionCard">
+      <button class="primary full" id="startBtn">Start Wave</button>
+      <div class="speedrow" style="margin-top:8px">
+        <button id="sp1" class="sel">1×</button>
+        <button id="sp2">2×</button>
+        <button id="sp3">3×</button>
+      </div>
+      <button id="pauseBtn" class="ghost full" style="margin-top:8px;display:none">⏸ Pause</button>
+    </div>
+  </div>
+</div>
+
+<!-- Developer mode -->
+<button id="devToggle" title="Toggle developer mode">DEV</button>
+<div id="devPanel">
+  <div class="devTitle">Developer Mode</div>
+  <div class="devRow">
+    <span class="devLbl">Wave</span>
+    <button class="devBtn" id="devWavePrev">−</button>
+    <input class="devInput" id="devWaveInput" type="number" min="1" value="1">
+    <button class="devBtn" id="devWaveNext">+</button>
+    <button class="devBtn" id="devWaveGo">Set</button>
+  </div>
+  <div class="devRow">
+    <button class="devBtn devWide" id="devAddFlux">+1000 ⬡ Flux</button>
+    <button class="devBtn devWide" id="devAddShards">+1000 ◆ Shards</button>
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/campaign.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
