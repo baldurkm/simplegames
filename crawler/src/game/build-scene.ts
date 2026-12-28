@@ -264,11 +264,6 @@ export class BuildScene extends Phaser.Scene {
           if (K.chooseZone(c, Number(i))) this.done();
         },
         launch: () => app.launch(),
-        // TEMPORARY, for testing: remove this and its button in topBar().
-        cheat: () => {
-          c.salvage += 1000;
-          this.done();
-        },
       },
     );
     // Pointing at a button explains it in the line above.
@@ -303,7 +298,6 @@ export class BuildScene extends Phaser.Scene {
       <span>Weight ${s.weight}</span>
       <span>Speed ${s.speed.toFixed(1)}</span>
       <span class="${short ? 'bad' : ''}">Power ${Math.round(s.powerUsed)}/${Math.round(s.powerMade)}${short ? ' (too little)' : ''}</span>
-      <button data-do="cheat">Admin: +1000 salvage</button>
       ${repairs ? `<button data-do="repairAll" ${c.salvage ? '' : 'disabled'}>Repair all: ${repairs}</button>` : ''}
     </div>`;
   }
