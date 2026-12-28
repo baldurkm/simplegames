@@ -1,6 +1,6 @@
 # Crawler
 
-A top-down roguelike. You build a tracked platform, then watch it drive through the horde.
+A top-down roguelike. You build a platform on eight walking legs, then watch it march through the horde.
 TypeScript, Phaser 4 and Vite.
 
 ## Running it
@@ -59,7 +59,7 @@ Put files in `public/assets/` and point to them in `public/assets/manifest.json`
 
 - `tileSize` at the top is the number of image pixels per tile. It's the only place the tile size is set.
 - `file: null`, or a file that can't be loaded, uses a generated placeholder. The console says which files failed.
-- Things that turn (enemies, turrets, bullets, beams, the operator) should face right in the image.
+- Things that turn (enemies, turrets, bullets, beams, legs, the operator) should face right in the image.
 - Obstacle frames are used as random variations, not as an animation.
 - Sprite size never affects gameplay. Hitboxes are `radius` in `src/data/enemies.ts`, in tiles.
 

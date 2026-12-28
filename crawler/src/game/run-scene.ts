@@ -8,10 +8,12 @@ import { wrapAngle } from '../sim/math';
 import { Sim, type Orders, type SimEvent } from '../sim/sim';
 import { app } from './app';
 import { DebugOverlay } from './debug';
+import { Gait } from './gait';
+import { LegsView } from './legs-view';
 import { addDeck, addModuleView, cellPx, type ModuleView } from './platform-view';
 import { clock, el, esc, show } from './ui';
 
-const DEPTH = { ground: 0, route: 1, rock: 2, deck: 4, enemy: 5, modules: 6, shot: 8, effect: 9 };
+const DEPTH = { ground: 0, route: 1, rock: 2, legs: 3, deck: 4, enemy: 5, upperLegs: 5.5, modules: 6, shot: 8, effect: 9 };
 const ORDERS: { key: keyof Orders; label: string; choices: [value: string, text: string][] }[] = [
   { key: 'speed', label: 'Speed', choices: [['slow', 'Slow'], ['cruise', 'Cruise'], ['full', 'Full']] },
   { key: 'target', label: 'Shoot first', choices: [['nearest', 'Nearest'], ['boarders', 'Boarders'], ['weakest', 'Weakest'], ['crowds', 'Crowds']] },
@@ -71,7 +73,8 @@ export class RunScene extends Phaser.Scene {
   private deck!: Phaser.GameObjects.Container;
   private top!: Phaser.GameObjects.Container;
   private status!: Phaser.GameObjects.Graphics;
-  private tracks: Phaser.GameObjects.Image[] = [];
+  private gait!: Gait;
+  private legs!: LegsView;
   private views: (ModuleView & { alive: boolean })[] = [];
   private fires: Phaser.GameObjects.Image[] = [];
   private operator!: Phaser.GameObjects.Image;
@@ -83,7 +86,6 @@ export class RunScene extends Phaser.Scene {
   private effects: Effect[] = [];
   private beams: Beam[] = [];
   private rockView = '';
-  private travelled = 0;
   private playTime = 0;
 
   constructor() {
@@ -96,7 +98,7 @@ export class RunScene extends Phaser.Scene {
     this.sim.onEvent = (e) => this.onEvent(e);
     this.paused = false;
     this.timeScale = 1;
-    this.owed = this.stepMs = this.travelled = this.playTime = 0;
+    this.owed = this.stepMs = this.playTime = 0;
     this.hudAge = 1;
     this.ended = false;
     this.rockView = '';
@@ -126,7 +128,10 @@ export class RunScene extends Phaser.Scene {
 
     this.deck = this.add.container().setDepth(DEPTH.deck);
     this.top = this.add.container().setDepth(DEPTH.modules);
-    this.tracks = addDeck(this, this.deck, (x, y) => x >= 0 && y >= 0 && x < GRID && y < GRID && sim.deck[y * GRID + x] === 1);
+    const hasDeck = (x: number, y: number) => x >= 0 && y >= 0 && x < GRID && y < GRID && sim.deck[y * GRID + x] === 1;
+    addDeck(this, this.deck, hasDeck);
+    this.gait = new Gait(hasDeck, sim.x, sim.y, sim.angle);
+    this.legs = new LegsView(this, this.gait, DEPTH.legs, DEPTH.upperLegs);
     this.views = sim.modules.map((m) => ({ ...addModuleView(this, m.alive ? this.top : this.deck, m), alive: m.alive }));
     this.fires = [];
     for (let c = 0; c < GRID * GRID; c++) this.fires.push(assets.image(this, 'fire', cellPx(c % GRID), cellPx(Math.floor(c / GRID))).setVisible(false));
@@ -210,7 +215,9 @@ export class RunScene extends Phaser.Scene {
 
     this.deck.setPosition(x, y).setRotation(angle);
     this.top.setPosition(x, y).setRotation(angle);
-    this.drawPlatform(angle, dt);
+    this.gait.walk(x / t, y / t, angle);
+    this.legs.draw();
+    this.drawPlatform(angle);
     this.drawRocks(x, y, halfW, halfH);
 
     // The simulation keeps enemies packed, so this is one pass over plain arrays.
@@ -266,14 +273,9 @@ export class RunScene extends Phaser.Scene {
     }
   }
 
-  private drawPlatform(angle: number, dt: number): void {
+  private drawPlatform(angle: number): void {
     const { sim } = this;
     const t = assets.tile;
-    if (!sim.outcome) this.travelled += sim.stats.speed * dt;
-    const track = assets.sprite('track');
-    const trackFrame = Math.floor(this.travelled * 8) % track.frames;
-    for (const img of this.tracks) img.setFrame(track.frames - 1 - trackFrame, false, false);
-
     sim.modules.forEach((m, i) => {
       const view = this.views[i];
       if (view.alive && !m.alive) {

@@ -15,21 +15,13 @@ export function cellPx(c: number): number {
   return (c - CENTRE) * assets.tile;
 }
 
-/** Adds deck plates and tracks. Returns the tracks, so they can be animated. */
-export function addDeck(scene: Phaser.Scene, layer: Phaser.GameObjects.Container, hasDeck: (x: number, y: number) => boolean): Phaser.GameObjects.Image[] {
-  const tracks: Phaser.GameObjects.Image[] = [];
-  const plates: Phaser.GameObjects.Image[] = [];
+/** Adds deck plates. */
+export function addDeck(scene: Phaser.Scene, layer: Phaser.GameObjects.Container, hasDeck: (x: number, y: number) => boolean): void {
   for (let y = 0; y < GRID; y++) {
     for (let x = 0; x < GRID; x++) {
-      if (!hasDeck(x, y)) continue;
-      plates.push(assets.image(scene, 'deck', cellPx(x), cellPx(y)));
-      for (const side of [-1, 1]) {
-        if (!hasDeck(x, y + side)) tracks.push(assets.image(scene, 'track', cellPx(x), cellPx(y) + side * assets.tile * 0.7));
-      }
+      if (hasDeck(x, y)) layer.add(assets.image(scene, 'deck', cellPx(x), cellPx(y)));
     }
   }
-  layer.add([...tracks, ...plates]);
-  return tracks;
 }
 
 export function addModuleView(

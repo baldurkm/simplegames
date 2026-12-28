@@ -9,6 +9,8 @@ import * as K from '../sim/campaign';
 import { hasDeck, layoutStats, levelFactor, maxHp, moduleAt, moduleDef, openSections, outwardDir, type PlacedModule } from '../sim/layout';
 import { generateZone, type Zone } from '../sim/zone';
 import { app } from './app';
+import { Gait } from './gait';
+import { LegsView } from './legs-view';
 import { addDeck, addModuleView, cellPx, QUARTER } from './platform-view';
 import { show } from './ui';
 
@@ -24,6 +26,7 @@ export class BuildScene extends Phaser.Scene {
   private selected: PlacedModule | null = null;
   private hover = { x: -1, y: -1 };
   private platform!: Phaser.GameObjects.Container;
+  private legs: LegsView | null = null;
   private overlay!: Phaser.GameObjects.Graphics;
   private ghost: Phaser.GameObjects.Image | null = null;
   private preview: Zone | null = null;
@@ -43,7 +46,8 @@ export class BuildScene extends Phaser.Scene {
     const ground = ZONES[type].ground;
     const size = 200 * assets.tile;
     this.add.tileSprite(0, 0, size, size, ground, 0).setTileScale(assets.sprite(ground).scale).setTint(0xb0a89c);
-    this.platform = this.add.container();
+    this.platform = this.add.container().setDepth(2);
+    this.legs = null;
     this.overlay = this.add.graphics().setDepth(5);
     this.fit();
     this.scale.on('resize', this.fit, this);
@@ -139,7 +143,10 @@ export class BuildScene extends Phaser.Scene {
   private drawPlatform(): void {
     const { layout } = app.campaign;
     this.platform.removeAll(true);
-    addDeck(this, this.platform, (x, y) => hasDeck(layout, x, y));
+    const deckAt = (x: number, y: number) => hasDeck(layout, x, y);
+    addDeck(this, this.platform, deckAt);
+    this.legs?.destroy();
+    this.legs = new LegsView(this, new Gait(deckAt), 1, 1);
     for (const [sx, sy] of openSections(layout)) {
       const at = (s: number) => cellPx(s * SECTION_SIZE + (SECTION_SIZE - 1) / 2);
       const plus = assets.image(this, 'section.add', at(sx), at(sy));
@@ -278,7 +285,7 @@ export class BuildScene extends Phaser.Scene {
       return `Click a free cell to place the ${def.name.toLowerCase()}.${def.weapon ? ' R turns it.' : ''} Esc to stop.`;
     }
     if (this.tool?.kind === 'move') return 'Click a free cell to move it there. Esc to stop.';
-    return openSections(layout).length ? `Click + to add more deck for ${K.sectionCost(app.campaign)}. The platform drives to the right.` : 'Click a module to change it. The platform drives to the right.';
+    return openSections(layout).length ? `Click + to add more deck for ${K.sectionCost(app.campaign)}. The platform walks to the right.` : 'Click a module to change it. The platform walks to the right.';
   }
 
   private topBar(): string {
