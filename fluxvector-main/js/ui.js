@@ -754,7 +754,7 @@ document.getElementById('techGrid').addEventListener('click',e=>{
   }
 });
 window.addEventListener('keydown',e=>{
-  // Don't hijack typing in form fields (e.g. the dev-mode wave input)
+  // Don't hijack typing in form fields
   if(e.target && (e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')) return;
   const map={'1':'wall','2':'pulse','3':'lance','4':'field','5':'gather','6':'sell'};
   if(map[e.key]){
@@ -815,45 +815,3 @@ document.getElementById('pauseAbandonBtn').addEventListener('click', () => {
     () => Campaign.failRun()
   );
 });
-
-// ---- developer mode ----
-function toggleDevMode(){
-  const panel=document.getElementById('devPanel');
-  const on=panel.style.display!=='block';
-  panel.style.display=on?'block':'none';
-  document.getElementById('devToggle').classList.toggle('active',on);
-  if(on && scene){
-    const inp=document.getElementById('devWaveInput');
-    inp.value=(scene.waveIdx||0)+1;
-    if(scene.levelWaves) inp.max=scene.levelWaves.length;
-  }
-}
-// Jump the game to a chosen wave (1-based). Clears any wave in progress so the
-// target can be started cleanly with the normal Start Wave button.
-function devSetWave(humanWave){
-  if(!scene || !scene.levelWaves){ warn('No active game.'); return; }
-  let idx=Math.max(0, Math.min(Math.round(humanWave)-1, scene.levelWaves.length-1));
-  if(scene.inWave){
-    scene.spawnQueue=[]; scene.spawning=false; scene.activeSpawns=[];
-    scene.enemies=[]; scene.inWave=false;
-  }
-  scene.gameOver=false; scene.won=false;
-  scene.waveIdx=idx;
-  document.getElementById('devWaveInput').value=idx+1; // reflect clamped value
-  setMsg('DEV: ready at wave '+(idx+1)+' — press Start Wave.');
-  syncUI();
-}
-document.getElementById('devToggle').addEventListener('click', toggleDevMode);
-function _devApplyWave(){ devSetWave(parseInt(document.getElementById('devWaveInput').value,10)||1); }
-document.getElementById('devWaveGo').addEventListener('click', _devApplyWave);
-document.getElementById('devWaveInput').addEventListener('change', _devApplyWave);
-document.getElementById('devWavePrev').addEventListener('click', ()=>{
-  const inp=document.getElementById('devWaveInput');
-  inp.value=Math.max(1,(parseInt(inp.value,10)||1)-1); _devApplyWave();
-});
-document.getElementById('devWaveNext').addEventListener('click', ()=>{
-  const inp=document.getElementById('devWaveInput'), mx=parseInt(inp.max,10)||999;
-  inp.value=Math.min(mx,(parseInt(inp.value,10)||1)+1); _devApplyWave();
-});
-document.getElementById('devAddFlux').addEventListener('click', ()=>{ if(scene){ scene.flux+=1000; syncUI(); } });
-document.getElementById('devAddShards').addEventListener('click', ()=>{ if(scene){ scene.shards+=1000; syncUI(); } });

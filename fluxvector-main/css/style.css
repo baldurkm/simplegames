@@ -329,28 +329,6 @@ button.full{grid-column:1/-1; text-align:center}
    so suppress it. The tool description is shown in the message line instead. */
 @media (hover:none){ [data-tooltip]::after{display:none} }
 
-/* ---- Developer mode ---- */
-#devToggle{position:fixed; left:10px; bottom:10px; z-index:9999;
-  font-size:10px; letter-spacing:.12em; padding:5px 10px; border-radius:6px;
-  background:var(--panel); color:var(--dim); border:1px solid var(--line); opacity:.5}
-#devToggle:hover{opacity:1}
-#devToggle.active{color:#e879f9; border-color:#a21caf; background:#1e1426; opacity:1;
-  box-shadow:0 0 0 1px #a21caf inset}
-#devPanel{position:fixed; left:10px; bottom:44px; z-index:9999; display:none;
-  background:#16121c; border:1px solid #a21caf; border-radius:10px; padding:10px 12px;
-  box-shadow:0 6px 20px rgba(0,0,0,.5); width:236px}
-#devPanel .devTitle{font-size:10px; letter-spacing:.1em; text-transform:uppercase;
-  color:#e879f9; font-weight:700; margin-bottom:6px}
-#devPanel .devRow{display:flex; align-items:center; gap:6px; margin-top:7px}
-#devPanel .devLbl{font-size:11px; color:#c9a8d8; min-width:34px}
-#devPanel .devBtn{font-size:12px; padding:5px 9px; border-radius:6px; cursor:pointer;
-  background:#241a2c; border:1px solid #4a2a55; color:var(--text)}
-#devPanel .devBtn:hover{background:#32243c; border-color:#7a3a8a}
-#devPanel .devWide{flex:1; text-align:center; font-variant-numeric:tabular-nums}
-#devPanel .devInput{flex:1; min-width:0; font-family:inherit; text-align:center;
-  font-size:13px; padding:4px; border-radius:6px; background:var(--bg);
-  border:1px solid #4a2a55; color:var(--text)}
-
 /* ---- Mobile: portrait-first responsive layout (Phase 3) ---- */
 /* The board fills the space between a compact HUD bar and a bottom control
    strip; full-screen menus/modals become position:fixed so they cover the
@@ -420,8 +398,4 @@ button.full{grid-column:1/-1; text-align:center}
   .perkTierCards{grid-template-columns:1fr 1fr}
 
   #confirmPopup{width:min(92vw,320px)}
-
-  /* Dev tools out of the thumb zone */
-  #devToggle{left:auto; right:6px; bottom:auto; top:6px}
-  #devPanel{left:auto; right:6px; bottom:auto; top:34px}
 }
