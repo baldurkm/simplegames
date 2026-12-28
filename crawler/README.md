@@ -72,3 +72,7 @@ entry gets a placeholder.
 
 Entries combine existing behaviour: projectile or beam weapons, armour, power, thrust, storage and
 melee enemies. A new kind of behaviour needs code in `src/sim/`.
+
+## Credits
+
+Interface font: Jersey 10, SIL Open Font License 1.1, from `@fontsource/jersey-10`.

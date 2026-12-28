@@ -1,3 +1,4 @@
+import '@fontsource/jersey-10/400.css';
 import Phaser from 'phaser';
 import { assets } from '../assets/assets';
 import { app } from './app';
@@ -32,7 +33,7 @@ class IdleScene extends Phaser.Scene {
 new Phaser.Game({
   type: Phaser.WEBGL,
   parent: 'game',
-  backgroundColor: '#14171a',
+  backgroundColor: '#3a3226',
   pixelArt: true,
   banner: false,
   scale: { mode: Phaser.Scale.RESIZE, width: '100%', height: '100%' },

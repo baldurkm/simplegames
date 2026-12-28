@@ -71,6 +71,19 @@ it('has the operator reload, repair and put out fires', () => {
   expect(engine.hp).toBeGreaterThanOrEqual(engine.maxHp * 0.69);
 });
 
+it('can hit an enemy touching any side of the starting platform', () => {
+  for (const [lx, ly] of [[-1.9, 0], [-1.9, 1.4], [-1.9, -1.4], [1.9, 0], [0, 1.9], [0, -1.9]]) {
+    const sim = new Sim({ ...ZONE, horde: 0 }, startingLayout());
+    const { horde } = sim;
+    horde.count = 1;
+    horde.x[0] = sim.worldX(lx, ly);
+    horde.y[0] = sim.worldY(lx, ly);
+    horde.hp[0] = 10;
+    for (let i = 0; i < 60; i++) sim.step();
+    expect(sim.kills).toBe(1);
+  }
+});
+
 it('ends the run when the cabin or the operator is lost', () => {
   const a = new Sim(ZONE, startingLayout());
   a.damageModule(a.modules.find((m) => m.type === 'cabin')!, 9999, 'Test', 0);

@@ -103,7 +103,7 @@ export class Weapons {
         const dx = horde.x[j] - x;
         const dy = horde.y[j] - y;
         const d = Math.sqrt(dx * dx + dy * dy);
-        if (d > w.range || dx * fx + dy * fy < edge * d) continue;
+        if (d > w.range || (d > w.closeRange && dx * fx + dy * fy < edge * d)) continue;
         let score = d;
         if (orders.target === 'boarders') score += horde.aboard[j] ? 0 : 1000;
         else if (orders.target === 'weakest') score += horde.hp[j] * 100;

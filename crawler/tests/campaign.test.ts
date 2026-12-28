@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import {
   buyModule, buySection, chooseZone, chosenZone, dismantle, doResearch, finishZone, isCampaign, moveModule, newCampaign, repairModule, salvageLimit, upgradeModule,
 } from '../src/sim/campaign';
-import { maxHp, moduleAt } from '../src/sim/layout';
+import { maxHp, moduleAt, outwardDir } from '../src/sim/layout';
 import { makeReport } from '../src/sim/report';
 import { Sim } from '../src/sim/sim';
 
@@ -75,4 +75,12 @@ it('survives being saved and rejects broken saves', () => {
   expect(isCampaign(JSON.parse(JSON.stringify(c)))).toBe(true);
   expect(isCampaign(null)).toBe(false);
   expect(isCampaign({ version: 1 })).toBe(false);
+});
+
+it('faces new weapons outward', () => {
+  const { layout } = newCampaign('a');
+  expect(outwardDir(layout, 5, 4)).toBe(0);
+  expect(outwardDir(layout, 3, 4)).toBe(2);
+  expect(outwardDir(layout, 4, 5)).toBe(1);
+  expect(outwardDir(layout, 4, 3)).toBe(3);
 });

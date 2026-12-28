@@ -4,18 +4,20 @@ import { BALANCE } from '../data/balance';
 import { CENTRE, GRID, SECTION_SIZE } from '../data/config';
 import { MODULES } from '../data/modules';
 import { RESEARCH } from '../data/research';
+import { ZONES } from '../data/zones';
 import * as K from '../sim/campaign';
-import { hasDeck, layoutStats, levelFactor, maxHp, moduleAt, moduleDef, openSections, type PlacedModule } from '../sim/layout';
-import { SIDES } from '../sim/sim';
+import { hasDeck, layoutStats, levelFactor, maxHp, moduleAt, moduleDef, openSections, outwardDir, type PlacedModule } from '../sim/layout';
 import { generateZone, type Zone } from '../sim/zone';
 import { app } from './app';
 import { addDeck, addModuleView, cellPx, QUARTER } from './platform-view';
-import { esc, show } from './ui';
+import { show } from './ui';
 
-const LEFT = 270;
-const RIGHT = 330;
+/** Screen space kept free for the bars at the top and bottom. */
+const TOP = 60;
+const BOTTOM = 170;
 
-type Tool = { kind: 'buy'; type: string; dir: number } | { kind: 'move'; module: PlacedModule } | null;
+/** dir is null until the player turns it: the module then faces outward by itself. */
+type Tool = { kind: 'buy'; type: string; dir: number | null } | { kind: 'move'; module: PlacedModule } | null;
 
 export class BuildScene extends Phaser.Scene {
   private tool: Tool = null;
@@ -25,6 +27,7 @@ export class BuildScene extends Phaser.Scene {
   private overlay!: Phaser.GameObjects.Graphics;
   private ghost: Phaser.GameObjects.Image | null = null;
   private preview: Zone | null = null;
+  private picking = false;
 
   constructor() {
     super('build');
@@ -35,6 +38,11 @@ export class BuildScene extends Phaser.Scene {
     this.selected = null;
     this.preview = null;
     this.ghost = null;
+    this.picking = false;
+    const { type } = app.campaign.options[0].spec;
+    const ground = ZONES[type].ground;
+    const size = 200 * assets.tile;
+    this.add.tileSprite(0, 0, size, size, ground, 0).setTileScale(assets.sprite(ground).scale).setTint(0xb0a89c);
     this.platform = this.add.container();
     this.overlay = this.add.graphics().setDepth(5);
     this.fit();
@@ -54,12 +62,12 @@ export class BuildScene extends Phaser.Scene {
     this.refresh();
   }
 
-  /** Centres the platform between the two panels at a whole-number zoom. */
+  /** Centres the platform between the two bars at a whole-number zoom. */
   private fit(): void {
     const { width, height } = this.scale;
-    const room = Math.min(width - LEFT - RIGHT, height - 90);
-    const zoom = Math.max(1, Math.floor(room / ((GRID + 1) * assets.tile)));
-    this.cameras.main.setZoom(zoom).centerOn((RIGHT - LEFT) / 2 / zoom, 0);
+    const room = Math.min(width, height - TOP - BOTTOM);
+    const zoom = Math.max(1, Math.floor(room / ((GRID + 0.8) * assets.tile)));
+    this.cameras.main.setZoom(zoom).centerOn(0, (BOTTOM - TOP) / 2 / zoom);
   }
 
   private point(p: Phaser.Input.Pointer): void {
@@ -81,7 +89,7 @@ export class BuildScene extends Phaser.Scene {
     }
     const here = moduleAt(c.layout, x, y);
     if (this.tool?.kind === 'buy' && !here) {
-      if (K.buyModule(c, this.tool.type, x, y, this.tool.dir)) {
+      if (K.buyModule(c, this.tool.type, x, y, this.tool.dir ?? outwardDir(c.layout, x, y))) {
         if (c.salvage < MODULES[this.tool.type].cost) this.tool = null;
         this.done();
       }
@@ -111,7 +119,7 @@ export class BuildScene extends Phaser.Scene {
 
   private rotate(): void {
     if (this.tool?.kind === 'buy') {
-      this.tool.dir = (this.tool.dir + 1) % 4;
+      this.tool.dir = ((this.tool.dir ?? outwardDir(app.campaign.layout, this.hover.x, this.hover.y)) + 1) % 4;
       this.drawOverlay();
     } else {
       const m = this.tool?.kind === 'move' ? this.tool.module : this.selected;
@@ -157,7 +165,7 @@ export class BuildScene extends Phaser.Scene {
 
     const { x, y } = this.hover;
     if (this.selected) {
-      g.lineStyle(1, 0xe8c15a).strokeRect(cellPx(this.selected.x) - t / 2, cellPx(this.selected.y) - t / 2, t, t);
+      g.lineStyle(1, 0xffffff).strokeRect(cellPx(this.selected.x) - t / 2, cellPx(this.selected.y) - t / 2, t, t);
       if (!this.tool) this.drawArc(this.selected.type, this.selected.x, this.selected.y, this.selected.dir);
     }
     if (!hasDeck(layout, x, y)) return;
@@ -165,7 +173,7 @@ export class BuildScene extends Phaser.Scene {
     const moving = this.tool?.kind === 'move' ? this.tool.module : null;
     const type = this.tool?.kind === 'buy' ? this.tool.type : moving?.type;
     if (type) {
-      const dir = this.tool?.kind === 'buy' ? this.tool.dir : moving!.dir;
+      const dir = this.tool?.kind === 'buy' ? (this.tool.dir ?? outwardDir(layout, x, y)) : moving!.dir;
       const def = moduleDef(type);
       const free = !here;
       this.ghost = assets.image(this, def.sprite, cellPx(x), cellPx(y)).setAlpha(0.75).setDepth(4);
@@ -185,27 +193,33 @@ export class BuildScene extends Phaser.Scene {
     const half = ((w.arc / 2) * Math.PI) / 180;
     const facing = dir * QUARTER;
     const g = this.overlay;
-    g.fillStyle(0xe8c15a, 0.14).lineStyle(1, 0xe8c15a, 0.7);
+    g.fillStyle(0xffffff, 0.16).lineStyle(1, 0xffffff, 0.8);
     g.beginPath();
     g.moveTo(cellPx(x), cellPx(y));
-    g.arc(cellPx(x), cellPx(y), assets.tile * 4, facing - half, facing + half);
+    g.arc(cellPx(x), cellPx(y), assets.tile * (w.closeRange + 1.5), facing - half, facing + half);
     g.closePath();
     g.fillPath();
     g.strokePath();
+    // Anything inside this circle can be hit, whichever way the weapon faces.
+    g.lineStyle(1, 0xffffff, 0.35).strokeCircle(cellPx(x), cellPx(y), assets.tile * w.closeRange);
   }
 
   private drawPanels(): void {
     const c = app.campaign;
-    const scroll = [...document.querySelectorAll('.panel')].map((p) => p.scrollTop);
+    const zone = K.chosenZone(c);
     show(
-      `<section class="panel left">${this.buildPanel()}</section>
-       <p class="front">Front is to the right</p>
-       <p class="hint">${this.hint()}</p>
-       <section class="panel right">${this.selected ? this.modulePanel(this.selected) : this.platformPanel()}${this.zonePanel()}</section>`,
+      `${this.topBar()}
+       ${zone ? `<div class="route"><canvas id="map"></canvas><span>Route: ${zone.name}</span></div>` : ''}
+       <div class="dock">
+         ${this.selected ? this.moduleBar(this.selected) : `<p class="tip" id="tip">${this.tip()}</p>`}
+         <div class="tiles">${this.tiles()}</div>
+         <button class="go" data-do="${zone ? 'launch' : 'pick'}">${zone ? `Start zone ${c.depth + 1}` : 'Choose zone'}</button>
+       </div>
+       ${this.picking ? this.zonePicker() : ''}`,
       {
         buy: (type) => {
           const same = this.tool?.kind === 'buy' && this.tool.type === type;
-          this.tool = same ? null : { kind: 'buy', type, dir: 0 };
+          this.tool = same ? null : { kind: 'buy', type, dir: null };
           this.selected = null;
           this.refresh();
         },
@@ -220,6 +234,7 @@ export class BuildScene extends Phaser.Scene {
         rotate: () => this.rotate(),
         move: () => {
           if (this.selected) this.tool = { kind: 'move', module: this.selected };
+          this.selected = null;
           this.refresh();
         },
         dismantle: () => {
@@ -227,109 +242,116 @@ export class BuildScene extends Phaser.Scene {
           this.selected = null;
           this.done();
         },
-        close: () => this.cancel(),
-        choose: (i) => K.chooseZone(c, Number(i)) && this.done(),
+        pick: () => {
+          this.tool = null;
+          this.selected = null;
+          this.picking = true;
+          this.refresh();
+        },
+        back: () => {
+          this.picking = false;
+          this.refresh();
+        },
+        choose: (i) => {
+          this.picking = false;
+          if (K.chooseZone(c, Number(i))) this.done();
+        },
         launch: () => app.launch(),
       },
     );
-    document.querySelectorAll('.panel').forEach((p, i) => (p.scrollTop = scroll[i] ?? 0));
+    // Pointing at a button explains it in the line above.
+    document.querySelectorAll<HTMLElement>('[data-tip]').forEach((b) => {
+      const say = (text: string) => {
+        const tip = document.getElementById('tip');
+        if (tip) tip.textContent = text;
+      };
+      b.onmouseenter = () => say(b.dataset.tip!);
+      b.onmouseleave = () => say(this.tip());
+    });
     this.drawMap();
   }
 
-  private hint(): string {
-    if (this.tool?.kind === 'buy') return `Click a free cell to place the ${MODULES[this.tool.type].name.toLowerCase()}. R turns it, Esc stops.`;
-    if (this.tool?.kind === 'move') return 'Click a free cell to move it there. Esc stops.';
-    if (openSections(app.campaign.layout).length) return `Click a module to change it. Click an outlined area to add a section for ${K.sectionCost(app.campaign)} salvage.`;
-    return 'Click a module to change it.';
+  private tip(): string {
+    const { layout } = app.campaign;
+    if (this.tool?.kind === 'buy') {
+      const def = MODULES[this.tool.type];
+      return `Click a free cell to place the ${def.name.toLowerCase()}.${def.weapon ? ' R turns it.' : ''} Esc to stop.`;
+    }
+    if (this.tool?.kind === 'move') return 'Click a free cell to move it there. Esc to stop.';
+    return openSections(layout).length ? `Click + to add more deck for ${K.sectionCost(app.campaign)}. The platform drives to the right.` : 'Click a module to change it. The platform drives to the right.';
   }
 
-  private buildPanel(): string {
-    const c = app.campaign;
-    const modules = Object.entries(MODULES)
-      .filter(([type]) => K.unlocked(c, type))
-      .map(([type, def]) => {
-        const on = this.tool?.kind === 'buy' && this.tool.type === type;
-        return `<button class="item ${on ? 'on' : ''}" data-do="buy" data-arg="${type}" ${c.salvage < def.cost ? 'disabled' : ''}>
-          <img src="${assets.icon(this, def.sprite, ...(def.turret ? [def.turret] : []))}" alt="" /><b>${def.name}</b><span>${def.cost}</span><small>${def.info}</small></button>`;
-      });
-    const research = Object.entries(RESEARCH)
-      .filter(([id]) => !c.research.includes(id))
-      .map(([id, r]) => {
-        const waiting = !K.canResearch(c, id);
-        return `<button class="item plain" data-do="research" data-arg="${id}" ${waiting || c.salvage < r.cost ? 'disabled' : ''}>
-          <b>${r.name}</b><span>${r.cost}</span><small>${waiting ? `Needs ${RESEARCH[r.needs!].name} first.` : r.info}</small></button>`;
-      });
-    return `<h2>Zone ${c.depth + 1}</h2>
-      <p class="salvage accent">${c.salvage} <span class="dim" style="font-size:14px">of ${K.salvageLimit(c)} salvage</span></p>
-      <h3>Modules</h3><div class="stack">${modules.join('')}</div>
-      <h3>Research</h3><div class="stack">${research.join('') || '<p class="dim">Everything is researched.</p>'}</div>
-      <p class="dim" style="margin-top:18px">Seed: ${esc(c.seed)}</p>`;
-  }
-
-  private platformPanel(): string {
+  private topBar(): string {
     const c = app.campaign;
     const s = layoutStats(c.layout, BALANCE.drive.throttle.full);
-    const damaged = c.layout.modules.filter((m) => m.hp < maxHp(m));
-    const cost = damaged.reduce((n, m) => n + K.repairCost(m), 0);
-    return `<h2>Platform</h2>
-      <dl class="stats" style="margin-top:8px">
-        <dt>Top speed</dt><dd>${s.speed.toFixed(1)} tiles/s</dd>
-        <dt>Turning</dt><dd>${Math.round((s.turn * 180) / Math.PI)}°/s</dd>
-        <dt>Weight</dt><dd>${s.weight}</dd>
-        <dt>Power made</dt><dd>${Math.round(s.powerMade)}</dd>
-        <dt>Power needed</dt><dd class="${s.powerUsed > s.powerMade ? 'bad' : ''}">${Math.round(s.powerUsed)}</dd>
-      </dl>
-      ${s.powerUsed > s.powerMade ? '<p class="bad" style="margin-top:6px">Not enough power. Engines and lasers will run slowly at full speed.</p>' : ''}
-      ${damaged.length ? `<button style="margin-top:10px" data-do="repairAll">Repair what I can afford (all: ${cost})</button>` : ''}`;
+    const repairs = c.layout.modules.reduce((n, m) => n + K.repairCost(m), 0);
+    const short = s.powerUsed > s.powerMade;
+    return `<div class="top">
+      <span class="money">Salvage ${c.salvage}<small>/${K.salvageLimit(c)}</small></span>
+      <span>Weight ${s.weight}</span>
+      <span>Speed ${s.speed.toFixed(1)}</span>
+      <span class="${short ? 'bad' : ''}">Power ${Math.round(s.powerUsed)}/${Math.round(s.powerMade)}${short ? ' (too little)' : ''}</span>
+      ${repairs ? `<button data-do="repairAll" ${c.salvage ? '' : 'disabled'}>Repair all: ${repairs}</button>` : ''}
+    </div>`;
   }
 
-  private modulePanel(m: PlacedModule): string {
+  /** Modules to buy, then research. A locked module's button researches it. */
+  private tiles(): string {
+    const c = app.campaign;
+    const tile = (act: string, arg: string, on: boolean, off: boolean, tip: string, picture: string, name: string, price: string) =>
+      `<button class="tile ${on ? 'on' : ''}" data-do="${act}" data-arg="${arg}" data-tip="${tip}" ${off ? 'aria-disabled="true"' : ''}>${picture}<b>${name}</b><span>${price}</span></button>`;
+    const picture = (type: string) => {
+      const def = MODULES[type];
+      return `<img src="${assets.icon(this, def.sprite, ...(def.turret ? [def.turret] : []))}" alt="" />`;
+    };
+    const modules = Object.entries(MODULES)
+      .filter(([type]) => K.unlocked(c, type))
+      .map(([type, def]) => tile('buy', type, this.tool?.kind === 'buy' && this.tool.type === type, c.salvage < def.cost, `${def.info} ${this.numbers(type, 1)}`, picture(type), def.name, String(def.cost)));
+    const research = Object.entries(RESEARCH)
+      .filter(([id]) => K.canResearch(c, id))
+      .map(([id, r]) => tile('research', id, false, c.salvage < r.cost, `Research: ${r.info}`, r.unlocks ? picture(r.unlocks) : '<i>+</i>', r.name, `Research ${r.cost}`).replace('class="tile', 'class="tile research'));
+    return modules.join('') + research.join('');
+  }
+
+  private numbers(type: string, level: number): string {
+    const def = moduleDef(type);
+    const f = levelFactor(level);
+    const w = def.weapon;
+    const parts = [`Weight ${def.weight}`];
+    if (def.powerMade) parts.push(`makes ${Math.round(def.powerMade * f)} power`);
+    if (def.powerUsed) parts.push(`uses ${def.powerUsed} power`);
+    const heat = w ? w.heatPerShot / w.cooldown : def.heat;
+    if (heat) parts.push(`heat ${Math.round(heat)}`);
+    if (w) parts.push(`damage ${Math.round((w.damage * f) / w.cooldown)}/s`);
+    return `${parts.join(', ')}.`;
+  }
+
+  private moduleBar(m: PlacedModule): string {
     const c = app.campaign;
     const def = moduleDef(m.type);
-    const f = levelFactor(m.level);
-    const rows: [string, string][] = [['Health', m.hp > 0 ? `${Math.round(m.hp)} of ${maxHp(m)}` : 'Destroyed'], ['Weight', String(def.weight)]];
-    if (def.powerMade) rows.push(['Power made', String(Math.round(def.powerMade * f))]);
-    if (def.powerUsed) rows.push(['Power needed', String(def.powerUsed)]);
-    if (def.heat) rows.push(['Heat', `${def.heat}/s`]);
-    if (def.thrust) rows.push(['Thrust', String(Math.round(def.thrust * f))]);
-    if (def.salvageLimit) rows.push(['Salvage space', String(Math.round(def.salvageLimit * f))]);
-    const w = def.weapon;
-    if (w) {
-      rows.push(['Faces', SIDES[m.dir]], ['Range', `${w.range} tiles`], ['Firing arc', `${w.arc}°`], ['Damage', `${Math.round((w.damage * f) / w.cooldown)}/s${w.kind === 'beam' ? ' to each enemy hit' : ''}`]);
-      rows.push(['Heat', `${Math.round(w.heatPerShot / w.cooldown)}/s firing`]);
-      if (w.ammo) rows.push(['Ammo', String(Math.round(w.ammo * f))]);
-    }
     const repair = K.repairCost(m);
     const upgrade = K.upgradeCost(m);
-    const top = K.maxLevel(c);
-    return `<div class="row"><h2>${def.name}${m.level > 1 ? `, level ${m.level}` : ''}</h2><button data-do="close">Close</button></div>
-      <p class="dim" style="margin:4px 0 8px">${def.info}</p>
-      <dl class="stats">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
-      <div class="choices" style="margin-top:12px">
-        ${m.hp < maxHp(m) ? `<button data-do="repair" ${c.salvage < repair ? 'disabled' : ''}>${m.hp > 0 ? 'Repair' : 'Rebuild'} (${repair})</button>` : ''}
-        ${m.level < top && m.hp > 0 ? `<button data-do="upgrade" ${c.salvage < upgrade ? 'disabled' : ''}>Upgrade (${upgrade})</button>` : ''}
-        ${w ? '<button data-do="rotate">Turn (R)</button>' : ''}
-        ${def.fixed ? '' : `<button data-do="move">Move</button><button data-do="dismantle">Dismantle (+${K.refund(m)})</button>`}
-      </div>`;
+    return `<div class="picked">
+      <span><b>${def.name}${m.level > 1 ? ` ${m.level}` : ''}</b> ${m.hp > 0 ? `${Math.round(m.hp)}/${maxHp(m)} health` : 'destroyed'}. ${this.numbers(m.type, m.level)}</span>
+      ${m.hp < maxHp(m) ? `<button data-do="repair" ${c.salvage < repair ? 'disabled' : ''}>${m.hp > 0 ? 'Repair' : 'Rebuild'}: ${repair}</button>` : ''}
+      ${m.level < K.maxLevel(c) && m.hp > 0 ? `<button data-do="upgrade" ${c.salvage < upgrade ? 'disabled' : ''}>Upgrade: ${upgrade}</button>` : ''}
+      ${def.weapon ? '<button data-do="rotate">Turn</button>' : ''}
+      ${def.fixed ? '' : `<button data-do="move">Move</button><button data-do="dismantle">Sell: +${K.refund(m)}</button>`}
+    </div>`;
   }
 
-  private zonePanel(): string {
-    const c = app.campaign;
-    const intel = (v: K.Intel, unit = '') => (!v ? '<span class="dim">Unknown</span>' : 'exact' in v ? `${v.exact}${unit}` : `${v.from} to ${v.to}${unit}`);
-    const facts = (o: K.ZoneOption) => `<dl class="stats">
-        <dt>Length</dt><dd>${intel(o.intel.length, ' tiles')}</dd>
-        <dt>Largest horde</dt><dd>${intel(o.intel.horde)}</dd>
-        <dt>Obstacles</dt><dd>${intel(o.intel.obstacles, '%')}</dd>
-        <dt>Salvage reward</dt><dd>${intel(o.intel.reward)}</dd></dl>`;
-    const chosen = K.chosenZone(c);
-    if (chosen) {
-      return `<h3>Next: ${chosen.name}</h3><canvas class="map" id="map"></canvas>
-        <p class="dim" style="margin:6px 0 10px">The platform follows the yellow line from left to right. You can still change the layout.</p>
-        ${facts(chosen)}
-        <button class="primary" style="width:100%;margin-top:14px" data-do="launch">Start the run</button>`;
-    }
-    return `<h3>Choose the next zone</h3><p class="dim">You can't switch after choosing. You'll see the route and can still change the layout.</p>
-      ${c.options.map((o, i) => `<div style="margin-top:14px"><div class="row" style="margin-bottom:4px"><b>${o.name}</b><button data-do="choose" data-arg="${i}">Choose</button></div>${facts(o)}</div>`).join('')}`;
+  private zonePicker(): string {
+    const intel = (v: K.Intel, unit = '') => (!v ? '?' : 'exact' in v ? `${v.exact}${unit}` : `${v.from}-${v.to}${unit}`);
+    const zones = app.campaign.options.map(
+      (o, i) => `<button class="zone" data-do="choose" data-arg="${i}"><b>${o.name}</b>
+        <span>Horde</span><span>${intel(o.intel.horde)}</span>
+        <span>Length</span><span>${intel(o.intel.length)}</span>
+        <span>Rocks</span><span>${intel(o.intel.obstacles, '%')}</span>
+        <span>Reward</span><span>${intel(o.intel.reward)}</span></button>`,
+    );
+    return `<div class="screen"><div class="picker"><h2>Where to next?</h2><div class="zones">${zones.join('')}</div>
+      <p>You can't change your mind, but you can keep building once you've seen the route.</p>
+      <button data-do="back">Back</button></div></div>`;
   }
 
   private drawMap(): void {
@@ -344,7 +366,7 @@ export class BuildScene extends Phaser.Scene {
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = '#382f28';
     for (let i = 0; i < zone.solid.length; i++) if (zone.solid[i]) ctx.fillRect((i % zone.w) * 2, Math.floor(i / zone.w) * 2, 2, 2);
-    ctx.strokeStyle = '#ffd75e';
+    ctx.strokeStyle = '#ffffff';
     ctx.lineWidth = 3;
     ctx.beginPath();
     zone.routeX.forEach((x, i) => ctx.lineTo(x * 2, zone.routeY[i] * 2));

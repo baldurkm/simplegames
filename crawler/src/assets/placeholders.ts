@@ -51,13 +51,13 @@ const PAINTERS: Record<string, Painter> = {
     for (let i = 0; i < 10; i++) f(['#15171a', '#4b3328', '#3a3f42'][Math.floor(r(3))], 2 + Math.floor(r(10)), 3 + Math.floor(r(9)), 2, 2);
   } },
   'section.add': { w: 48, h: 48, paint(f) {
-    f('rgba(232,193,90,0.10)', 1, 1, 46, 46);
+    f('rgba(30,22,14,0.35)', 1, 1, 46, 46);
     for (let i = 0; i < 48; i += 6) {
-      f('#a88c45', i, 0, 3, 1); f('#a88c45', i, 47, 3, 1);
-      f('#a88c45', 0, i, 1, 3); f('#a88c45', 47, i, 1, 3);
+      f('#f3ecd2', i, 0, 3, 1); f('#f3ecd2', i, 47, 3, 1);
+      f('#f3ecd2', 0, i, 1, 3); f('#f3ecd2', 47, i, 1, 3);
     }
-    f('#e8c15a', 18, 23, 12, 2);
-    f('#e8c15a', 23, 18, 2, 12);
+    f('#f3ecd2', 18, 23, 12, 2);
+    f('#f3ecd2', 23, 18, 2, 12);
   } },
   'module.cabin': { w: 16, h: 16, paint(f) {
     plate(f, '#c9b27a', '#e6d3a0', '#80704a');

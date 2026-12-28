@@ -63,6 +63,25 @@ export function moduleAt(layout: Layout, x: number, y: number): PlacedModule | u
   return layout.modules.find((m) => m.x === x && m.y === y);
 }
 
+/** The way a new weapon should face: towards the closest edge, and between equals the side with fewer weapons. */
+export function outwardDir(layout: Layout, x: number, y: number): number {
+  const step = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+  let best = 0;
+  let bestScore = Infinity;
+  // Front and back first, since the starting weapons cover the sides.
+  for (const dir of [0, 2, 1, 3]) {
+    let cells = 0;
+    while (hasDeck(layout, x + step[dir][0] * (cells + 1), y + step[dir][1] * (cells + 1))) cells++;
+    const facing = layout.modules.filter((m) => m.dir === dir && moduleDef(m.type).weapon).length;
+    const score = cells * 100 + facing;
+    if (score < bestScore) {
+      bestScore = score;
+      best = dir;
+    }
+  }
+  return best;
+}
+
 /** Free section positions that share an edge with the platform. */
 export function openSections(layout: Layout): [number, number][] {
   const out: [number, number][] = [];

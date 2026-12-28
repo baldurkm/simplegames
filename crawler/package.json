@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource/jersey-10": "^6.0.0",
     "phaser": "^4.3.0"
   },
   "devDependencies": {

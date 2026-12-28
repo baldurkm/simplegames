@@ -6,6 +6,8 @@ export interface WeaponDef {
   range: number;
   /** Total firing arc in degrees, centred on the way the module faces. */
   arc: number;
+  /** Enemies this close can be hit in any direction, so nothing is safe right next to the platform. Tiles. */
+  closeRange: number;
   damage: number;
   /** Seconds between shots at full power. */
   cooldown: number;
@@ -61,7 +63,7 @@ export const MODULES: Record<string, ModuleDef> = {
     role: 'weapon', sprite: 'module.gun', turret: 'turret.gun',
     cost: 30, hp: 110, weight: 6,
     weapon: {
-      kind: 'projectile', range: 11, arc: 130, damage: 6, cooldown: 0.18, heatPerShot: 0.5,
+      kind: 'projectile', range: 11, arc: 130, closeRange: 4.3, damage: 6, cooldown: 0.18, heatPerShot: 0.5,
       ammo: 130, shotSpeed: 24, spread: 3, sound: 'sfx.gun',
     },
   },
@@ -71,7 +73,7 @@ export const MODULES: Record<string, ModuleDef> = {
     role: 'weapon', sprite: 'module.laser', turret: 'turret.laser',
     cost: 55, hp: 90, weight: 8, powerUsed: 7, locked: true,
     weapon: {
-      kind: 'beam', range: 13, arc: 80, damage: 26, cooldown: 0.7, heatPerShot: 11,
+      kind: 'beam', range: 13, arc: 80, closeRange: 4.3, damage: 26, cooldown: 0.7, heatPerShot: 11,
       width: 0.3, sound: 'sfx.laser',
     },
   },

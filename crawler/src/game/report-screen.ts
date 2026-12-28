@@ -15,7 +15,7 @@ export function showReport(r: RunReport, c: Campaign, payout: Payout | null, nex
     `<div class="screen"><div class="card">
       <h2 class="${r.outcome === 'cleared' ? 'good' : 'bad'}" style="font-size:28px">${title}</h2>
       <p class="dim" style="margin-top:4px">${summary}</p>
-      ${payout ? `<p style="margin-top:12px"><span class="accent">+${payout.reward + payout.fromKills - payout.lost} salvage</span>
+      ${payout ? `<p style="margin-top:12px"><span>+${payout.reward + payout.fromKills - payout.lost} salvage</span>
         <span class="dim">(${payout.reward} for the zone, ${payout.fromKills} from kills${payout.lost ? `, ${payout.lost} left behind because storage was full` : ''})</span></p>` : ''}
       <div class="cols">
         <div><h3>Destroyed</h3>${losses(r)}</div>
