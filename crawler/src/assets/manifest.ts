@@ -29,7 +29,7 @@ export interface Manifest {
 }
 
 /** Names used directly by game code. The rest come from the data files. */
-export const FIXED_SPRITES = ['exit', 'deck', 'leg.upper', 'leg.lower', 'leg.joint', 'leg.foot', 'wreck', 'section.add', 'operator', 'bullet', 'beam', 'fire', 'puff', 'blast'];
+export const FIXED_SPRITES = ['exit', 'deck', 'leg.upper', 'leg.lower', 'leg.tip', 'leg.joint', 'wreck', 'section.add', 'operator', 'bullet', 'beam', 'fire', 'puff', 'blast'];
 export const FIXED_SOUNDS = ['sfx.bite', 'sfx.explode', 'sfx.reload', 'sfx.build', 'sfx.clear', 'sfx.lost'];
 
 export function usedNames(): { sprites: string[]; sounds: string[] } {
