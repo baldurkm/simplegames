@@ -1,10 +1,37 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+  <meta charset="utf-8">
+  <title>Space Shooter – Free Space Invaders-Style Game</title>
+  <meta name="description" content="Shoot down falling aliens before they get past you. A simple space shooter in the style of Space Invaders, free to play in your browser.">
+  <link rel="stylesheet" href="about.css">
     
 </head>
 
 <body>
     <script src="space invaders.js"></script>
+<section class="about left">
+<h1>Space shooter</h1>
+<p>A simple shooter in the style of Space Invaders. Red aliens come down from the top, and a new one arrives each time you shoot one down. Everything gets a little faster with every hit, including your own ship. There’s no game over, so it’s all about how high you can score.</p>
+<h3>How to play</h3>
+<ul>
+  <li>Left and right arrows move your ship.</li>
+  <li>Space shoots. Hold it down to keep firing.</li>
+  <li>Your score shows while you’re shooting.</li>
+</ul>
+<h3>Tips</h3>
+<ul>
+  <li>An alien that gets past you is gone for good and isn’t replaced. Let too many go and you run out of targets.</li>
+  <li>Go for the lowest aliens first.</li>
+  <li>Keep firing while you move. Shots are free, and stray ones often hit something.</li>
+  <li>Your ship gets quicker as you score, so make smaller moves later on.</li>
+</ul>
+</section>
+<script>
+  // The page is long enough to scroll now, so keep the game's keys from moving it.
+  addEventListener('keydown', e => {
+    if ([' ', 'ArrowLeft', 'ArrowRight'].includes(e.key) && !e.target.closest('a, button, input')) e.preventDefault();
+  });
+</script>
 </body>
 </html>

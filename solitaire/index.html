@@ -3,8 +3,14 @@
 
 <head>
     <meta http-equiv="content-type" content="text/html; charset=utf-8">
-	<title>Javascript Klondike Solitaire</title>
-	<meta name="description" content="Complete and Playable Javascript Klondike Solitaire. No images, just pure vanilla. Free game to play, free to download, free to recycle.">
+	<title>Klondike Solitaire – Play Free Online, No Sign-Up</title>
+	<style>
+		/* 100vw would add a sideways scrollbar now that the page scrolls. */
+		#container { width: 100%; }
+		section.about { color: #222; }
+	</style>
+  <meta name="description" content="Play classic Klondike Solitaire free in your browser. Turn one card at a time, go through the deck as often as you like, and beat your best time.">
+  <link rel="stylesheet" href="../about.css">
 	<meta name="author" content="ozboware">
 	<meta property="og:title" content="Javascript Klondike Solitaire">
 	<meta property="og:description" content="Complete and Playable Javascript Klondike Solitaire. No images, just pure vanilla. Free game to play, free to download, free to recycle.">
@@ -17,4 +23,23 @@
 <body>
 	<script src="./assets/js/carddeck.js"></script>
 	<script src="./assets/js/app.js"></script>
+<section class="about">
+<h1>Klondike Solitaire</h1>
+<p>The classic card game for one. Build four piles, one for each suit, from ace up to king. You turn over one card at a time and can go through the deck as often as you like, so it’s the friendlier version of Klondike.</p>
+<h3>How to play</h3>
+<ul>
+  <li>Drag cards with the mouse. This one doesn’t work with touch.</li>
+  <li>In the seven columns, build downwards in alternating colours, such as a red 6 on a black 7.</li>
+  <li>Move a card and everything on top of it comes along.</li>
+  <li>Only a king can go in an empty column.</li>
+  <li>Click the deck for a new card, and press D for a new deal.</li>
+</ul>
+<h3>Tips</h3>
+<ul>
+  <li>Turn over face-down cards before anything else. The longest columns come first.</li>
+  <li>Don’t empty a column unless you have a king ready for it.</li>
+  <li>Get aces and twos up right away, but keep higher cards if you still need them in the columns.</li>
+  <li>Go through the deck once before you make any big moves, so you know what’s in it.</li>
+</ul>
+</section>
 </body>

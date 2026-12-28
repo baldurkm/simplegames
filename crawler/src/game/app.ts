@@ -55,8 +55,10 @@ class App {
         <div class="row"><label for="seed">Seed</label><input id="seed" value="${esc(seed)}" maxlength="24" autocomplete="off" /></div>
         <button class="${saved ? '' : 'primary'}" data-do="new">Start a new game</button>
         ${saved ? '<p class="dim">This replaces your saved game.</p>' : ''}
+        <button data-do="help">How to play</button>
       </div></div>`,
       {
+        help: () => (document.getElementById('about') as HTMLDialogElement).showModal(),
         continue: () => {
           this.campaign = saved!;
           this.build();

@@ -1,0 +1,78 @@
+/* The text about each game, below it or in a pop-up. Colours come from the page itself. */
+.about {
+  box-sizing: border-box;
+  max-width: 680px;
+  margin: 48px auto;
+  padding: 0 20px;
+  color: inherit;
+  font: 16px/1.6 "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  letter-spacing: normal;
+  text-align: left;
+  user-select: text;
+}
+
+/* For games that sit at the left edge of the page. */
+.about.left {
+  margin-left: 0;
+  padding: 0;
+}
+
+.about * {
+  font-family: inherit;
+}
+
+.about h1,
+.about h2 {
+  margin: 0 0 8px;
+  color: inherit;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: normal;
+  line-height: 1.25;
+}
+
+.about h3 {
+  margin: 22px 0 6px;
+  color: inherit;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.about p {
+  margin: 0 0 10px;
+  color: inherit;
+}
+
+.about ul {
+  margin: 0;
+  padding-left: 22px;
+}
+
+.about li {
+  margin-bottom: 4px;
+}
+
+dialog.about {
+  outline: 0;
+  max-height: 85vh;
+  margin: auto;
+  padding: 24px;
+  overflow-y: auto;
+  color: #fff;
+  background: #111;
+  border: 2px solid #fff;
+}
+
+dialog.about::backdrop {
+  background: rgb(0 0 0 / 70%);
+}
+
+dialog.about button {
+  margin-top: 16px;
+  padding: 8px 18px;
+  color: #111;
+  background: #fff;
+  border: 0;
+  font-size: 16px;
+  cursor: pointer;
+}

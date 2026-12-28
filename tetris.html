@@ -1,7 +1,10 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>JavaScript Tetris</title>
+  <meta charset="utf-8">
+  <title>Tetris-Style Block Game – Play Free in Your Browser</title>
+  <meta name="description" content="Turn and drop falling blocks to fill whole lines in this simple block puzzle. Free to play in your browser with the keyboard, no download.">
+  <link rel="stylesheet" href="about.css">
   <style>
     #tetris { border: 1px solid black; }
   </style>
@@ -10,5 +13,29 @@
   <canvas id="tetris" width="300" height="500"></canvas>
   <script src="tetris.js"></script>
   <p>This game was made in vanilla JavaScript. Source code on GitHub: <a href="https://github.com/baldurkm/simplegames/tree/main">Link</a> </p> 
+<section class="about left">
+<h1>Block puzzle</h1>
+<p>A small falling-block game in plain JavaScript. Blocks drop one at a time, and a row disappears when you fill it from side to side. Your score is the number of lines you’ve cleared. If the pile reaches the top, the board is emptied and you carry on.</p>
+<h3>How to play</h3>
+<ul>
+  <li>Left and right arrows move the block.</li>
+  <li>Up or W turns it clockwise, and Q turns it the other way.</li>
+  <li>Down moves it down faster.</li>
+  <li>Space drops it all the way.</li>
+</ul>
+<h3>Tips</h3>
+<ul>
+  <li>Keep the pile flat. Deep holes are hard to fill.</li>
+  <li>There are five shapes here: T, O, L, J and the long I. The two zigzag shapes are left out, so tidy stacking works well.</li>
+  <li>Leave one column open at the side, and use the long block to clear up to four lines at once.</li>
+  <li>The board is 12 squares wide, two more than usual, so lines take a little longer to fill.</li>
+</ul>
+</section>
+<script>
+  // The page is long enough to scroll now, so keep the game's keys from moving it.
+  addEventListener('keydown', e => {
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key) && !e.target.closest('a, button, input')) e.preventDefault();
+  });
+</script>
 </body>
 </html>

@@ -100,3 +100,11 @@ th { color: var(--dim); font-weight: 400; text-align: right; }
 td { text-align: right; border-top: 2px solid var(--light); }
 th, td { padding: 3px 0 3px 14px; white-space: nowrap; }
 th:first-child, td:first-child { text-align: left; padding-left: 0; }
+
+/* How to play. Its text is in crawler.html, so search engines can read it. */
+#about { width: min(720px, 100% - 32px); max-height: 86vh; overflow-y: auto; outline: 0; padding: 22px 26px; border: 0; color: var(--text); background: var(--panel); box-shadow: inset 0 3px 0 var(--light), inset 0 -3px 0 var(--dark); }
+#about::backdrop { background: rgb(20 18 10 / 70%); }
+#about p { margin-top: 8px; }
+#about ul { margin: 0 0 14px; padding-left: 22px; }
+#about li { margin-bottom: 5px; }
+#about li b { color: var(--good); }

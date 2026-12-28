@@ -1,10 +1,35 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>Simple Pong Game</title>
+  <meta charset="utf-8">
+  <title>One-Player Pong – Free Browser Game</title>
+  <meta name="description" content="Keep the ball in play for as long as you can in this simple one-player Pong. Free in your browser, with just the left and right arrow keys.">
+  <link rel="stylesheet" href="about.css">
 </head>
 <body>
   <canvas id="pongCanvas" width="800" height="400"></canvas>
   <script src="pong.js"></script>
+<section class="about left">
+<h1>One-player Pong</h1>
+<p>Pong without an opponent. The ball bounces off the walls and the top, and you keep it from falling past your paddle at the bottom. You score a point every time you hit it, and one miss ends the game.</p>
+<h3>How to play</h3>
+<ul>
+  <li>Left and right arrows move the paddle.</li>
+  <li>The ball starts moving as soon as the page opens.</li>
+  <li>Reload the page to play again.</li>
+</ul>
+<h3>Tips</h3>
+<ul>
+  <li>The ball always moves at the same speed and the same angle, so you can work out where it will land.</li>
+  <li>Follow its bounce off the side wall and get there early, instead of chasing it.</li>
+  <li>Your paddle is twice as fast as the ball, so you can reach it from almost anywhere if you start in time.</li>
+</ul>
+</section>
+<script>
+  // The page is long enough to scroll now, so keep the game's keys from moving it.
+  addEventListener('keydown', e => {
+    if (['ArrowLeft', 'ArrowRight'].includes(e.key) && !e.target.closest('a, button, input')) e.preventDefault();
+  });
+</script>
 </body>
 </html>

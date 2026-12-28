@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
+  <meta charset="utf-8">
     <!-- Global site tag (gtag.js) - Google Analytics -->
     <script async src='https://www.googletagmanager.com/gtag/js?id=UA-142539004-1'></script>
     <script>
@@ -16,7 +17,12 @@
     <link href='https://fonts.googleapis.com/css?family=Press+Start+2P&display=swap' rel='stylesheet'>
     <link href='https://fonts.googleapis.com/icon?family=Material+Icons'
       rel='stylesheet'>
-    <title>Pacman</title>
+    <title>Pac-Man Clone – Play Free in Your Browser</title>
+    <style>
+      .main-menu-container .help-button { margin-top: 24px; padding: 12px; color: #231f20; background: none; border: 0; font-size: 16px; cursor: pointer; }
+    </style>
+  <meta name="description" content="Eat the dots, dodge four ghosts and grab the fruit. A free Pac-Man clone for your browser and phone, with sound, levels and a saved high score.">
+  <link rel="stylesheet" href="../about.css">
   </head>
 
   <body>
@@ -30,6 +36,9 @@
         <img id='logo' class='logo' src='app/style/graphics/pacman_logo.png'>
         <button id='game-start' class='game-start'>
           PLAY
+        </button>
+        <button id='help-button' class='help-button' onclick="document.getElementById('about').showModal()">
+          HOW TO PLAY
         </button>
       </div>
 
@@ -144,5 +153,25 @@
         }
       </script>
     </div>
+    <dialog id='about' class='about'>
+      <h2 tabindex='-1' autofocus style='outline:0'>Pac-Man clone</h2>
+      <p>A faithful browser version of the arcade classic. Eat every dot in the maze to reach the next level, and stay away from the four ghosts. Your high score is saved in your browser.</p>
+      <h3>How to play</h3>
+      <ul>
+        <li>Move with the arrow keys or W, A, S and D. On a phone, use the arrows on the screen.</li>
+        <li>Eat one of the four big dots and the ghosts turn blue. For a short while you can eat them.</li>
+        <li>Fruit appears twice on each level, in the middle of the maze.</li>
+        <li>Esc pauses, and Q turns the sound on or off.</li>
+        <li>You get an extra life at 10,000 points.</li>
+      </ul>
+      <h3>Tips</h3>
+      <ul>
+        <li>The first blue ghost is worth 200 points, and each one after it on the same big dot is worth double the last. Wait until several are close.</li>
+        <li>Press the next direction before you reach a corner, and you’ll turn without slowing down.</li>
+        <li>Use the tunnel at the sides to get away.</li>
+        <li>The red ghost speeds up when there are few dots left. Don’t leave a hard corner until last.</li>
+      </ul>
+      <form method='dialog'><button>Close</button></form>
+    </dialog>
   </body>
 </html>

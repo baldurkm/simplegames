@@ -1,7 +1,10 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Flappy Bird Clone</title>
+  <meta charset="utf-8">
+    <title>Flappy Bird Clone – Play Free in Your Browser</title>
+  <meta name="description" content="Flap through the gaps between the pipes and see how far you get. A simple Flappy Bird clone, free in your browser with one key.">
+  <link rel="stylesheet" href="../about.css">
     <link rel="stylesheet" type="text/css" href="style.css">
 </head>
 <body>
@@ -13,5 +16,27 @@
 <div id="game-over-text" style="display: none;"></div>
 
     <script src="script.js"></script>
+<section class="about left">
+<h1>Flappy Bird clone</h1>
+<p>One button and a lot of pipes. The bird sinks steadily, and each flap lifts it a little. You get a point for every pair of pipes you pass. Touch a pipe or the ground and it’s over.</p>
+<h3>How to play</h3>
+<ul>
+  <li>Press Space to flap, or tap the screen on a phone.</li>
+  <li>Your score is shown when the game ends.</li>
+  <li>Reload the page to try again.</li>
+</ul>
+<h3>Tips</h3>
+<ul>
+  <li>The bird sinks at an even speed, so a steady rhythm keeps it level.</li>
+  <li>One flap is small, so you need several in a row to reach a high gap. Holding Space down works too.</li>
+  <li>Look at the next gap, not at the bird, and start moving towards it early.</li>
+</ul>
+</section>
+<script>
+  // The page is long enough to scroll now, so keep the game's keys from moving it.
+  addEventListener('keydown', e => {
+    if ([' '].includes(e.key) && !e.target.closest('a, button, input')) e.preventDefault();
+  });
+</script>
 </body>
 </html>
