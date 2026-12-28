@@ -4,7 +4,7 @@ import { wrapAngle } from '../sim/math';
 /** Where legs point, in degrees from straight ahead. Each is mirrored on the other side. */
 const ANGLES = [34, 72, 108, 146];
 /** Tiles the platform travels while one set of four legs steps. */
-const STRIDE = 1.3;
+const STRIDE = 0.95;
 
 export interface Leg {
   /** Relative to the cabin, in tiles, before the platform's own rotation. */
@@ -59,9 +59,9 @@ export class Gait {
     this.radius = Math.max(front, back, left, right);
     // Bigger platforms get somewhat longer legs.
     const size = 1 + (this.radius - 1.5) * 0.1;
-    const reach = 2.4 * size;
-    this.upper = 1.5 * size;
-    this.lower = 1.9 * size;
+    const reach = 2.75 * size;
+    this.upper = 1.42 * size;
+    this.lower = 1.78 * size;
 
     for (const side of [-1, 1]) {
       ANGLES.forEach((degrees, i) => {
