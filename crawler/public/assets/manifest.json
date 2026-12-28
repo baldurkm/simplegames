@@ -1,0 +1,38 @@
+{
+  "tileSize": 16,
+  "sprites": {
+    "ground.badlands": {"file": null, "frameWidth": 64, "frameHeight": 64, "frames": 1, "fps": 0, "anchor": [0.5, 0.5], "scale": 1},
+    "rock.badlands": {"file": null, "frameWidth": 16, "frameHeight": 16, "frames": 4, "fps": 0, "anchor": [0.5, 0.5], "scale": 1},
+    "exit": {"file": null, "frameWidth": 32, "frameHeight": 32, "frames": 1, "fps": 0, "anchor": [0.5, 0.5], "scale": 1},
+    "deck": {"file": null, "frameWidth": 16, "frameHeight": 16, "frames": 1, "fps": 0, "anchor": [0.5, 0.5], "scale": 1},
+    "track": {"file": null, "frameWidth": 16, "frameHeight": 10, "frames": 4, "fps": 12, "anchor": [0.5, 0.5], "scale": 1},
+    "wreck": {"file": null, "frameWidth": 16, "frameHeight": 16, "frames": 1, "fps": 0, "anchor": [0.5, 0.5], "scale": 1},
+    "section.add": {"file": null, "frameWidth": 48, "frameHeight": 48, "frames": 1, "fps": 0, "anchor": [0.5, 0.5], "scale": 1},
+    "module.cabin": {"file": null, "frameWidth": 16, "frameHeight": 16, "frames": 1, "fps": 0, "anchor": [0.5, 0.5], "scale": 1},
+    "module.gun": {"file": null, "frameWidth": 16, "frameHeight": 16, "frames": 1, "fps": 0, "anchor": [0.5, 0.5], "scale": 1},
+    "module.laser": {"file": null, "frameWidth": 16, "frameHeight": 16, "frames": 1, "fps": 0, "anchor": [0.5, 0.5], "scale": 1},
+    "module.armour": {"file": null, "frameWidth": 16, "frameHeight": 16, "frames": 1, "fps": 0, "anchor": [0.5, 0.5], "scale": 1},
+    "module.engine": {"file": null, "frameWidth": 16, "frameHeight": 16, "frames": 2, "fps": 8, "anchor": [0.5, 0.5], "scale": 1},
+    "module.generator": {"file": null, "frameWidth": 16, "frameHeight": 16, "frames": 2, "fps": 3, "anchor": [0.5, 0.5], "scale": 1},
+    "module.storage": {"file": null, "frameWidth": 16, "frameHeight": 16, "frames": 1, "fps": 0, "anchor": [0.5, 0.5], "scale": 1},
+    "turret.gun": {"file": null, "frameWidth": 24, "frameHeight": 16, "frames": 1, "fps": 0, "anchor": [0.33, 0.5], "scale": 1},
+    "turret.laser": {"file": null, "frameWidth": 24, "frameHeight": 16, "frames": 1, "fps": 0, "anchor": [0.33, 0.5], "scale": 1},
+    "enemy.biter": {"file": null, "frameWidth": 16, "frameHeight": 16, "frames": 4, "fps": 10, "anchor": [0.5, 0.5], "scale": 0.75},
+    "operator": {"file": null, "frameWidth": 16, "frameHeight": 16, "frames": 2, "fps": 6, "anchor": [0.5, 0.5], "scale": 0.75},
+    "bullet": {"file": null, "frameWidth": 8, "frameHeight": 4, "frames": 1, "fps": 0, "anchor": [0.5, 0.5], "scale": 1},
+    "beam": {"file": null, "frameWidth": 16, "frameHeight": 6, "frames": 1, "fps": 0, "anchor": [0, 0.5], "scale": 1},
+    "fire": {"file": null, "frameWidth": 16, "frameHeight": 16, "frames": 3, "fps": 9, "anchor": [0.5, 0.6], "scale": 1},
+    "puff": {"file": null, "frameWidth": 16, "frameHeight": 16, "frames": 4, "fps": 16, "anchor": [0.5, 0.5], "scale": 1},
+    "blast": {"file": null, "frameWidth": 48, "frameHeight": 48, "frames": 5, "fps": 14, "anchor": [0.5, 0.5], "scale": 1}
+  },
+  "sounds": {
+    "sfx.gun": {"file": null, "volume": 0.12},
+    "sfx.laser": {"file": null, "volume": 0.16},
+    "sfx.bite": {"file": null, "volume": 0.08},
+    "sfx.explode": {"file": null, "volume": 0.4},
+    "sfx.reload": {"file": null, "volume": 0.25},
+    "sfx.build": {"file": null, "volume": 0.25},
+    "sfx.clear": {"file": null, "volume": 0.35},
+    "sfx.lost": {"file": null, "volume": 0.4}
+  }
+}
